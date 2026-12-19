@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A simple, joyful, interactive guide to Time Value of Money (PV, FV), Annuities (Regular vs Due), Formulas, and Calculator Tricks." />
+  <title>Time Value of Money Lab | Rigved Kasab</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 45%, #e0f2fe 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Friendly Sky-Blue Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #bae6fd;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0284c7;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Amber slider thumb for Annuity Due */
+    .mode-due-zone input[type="range"]::-webkit-slider-thumb {
+      background: #d97706;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
+    }
+    .mode-due-zone input[type="range"] {
+      background: #fde68a;
+    }
+
+    /* SVG Timeline interactions */
+    .cf-bar-group {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .cf-bar-group:hover .cf-bar-rect {
+      filter: brightness(1.08);
+    }
+
+    /* Tactile calculator buttons */
+    .calc-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      user-select: none;
+    }
+    .calc-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* Animated Money Pile: Grounded Treasure-Cluster Layout (Zero Badges) */
+    @keyframes moneyPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.86);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .money-item {
+      animation: moneyPopIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+    .money-scene {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      width: 100%;
+      max-width: 100%;
+      min-height: 126px;
+      padding: 10px 8px 8px;
+      overflow: hidden;
+      gap: 6px;
+    }
+    /* Subtle flat ground shadow under the entire aggregated pile */
+    .money-scene::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 10%;
+      right: 10%;
+      height: 8px;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0) 75%);
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* Painting stands clearly visible with its own space (no bundles blocking it) */
+    .money-cluster-painting {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 2;
+      flex-shrink: 0;
+      margin-right: 6px;
+    }
+    .money-cluster-painting .money-item + .money-item {
+      margin-left: -34px;
+    }
+    /* Silver & Gold bars sit neatly beside the painting */
+    .money-cluster-bars {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 3;
+      margin-right: 2px;
+      flex-shrink: 0;
+    }
+    .money-cluster-bars .money-item + .money-item {
+      margin-left: -18px;
+    }
+    /* Bags are the slightly larger centerpiece */
+    .money-cluster-bags {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 3;
+      max-width: 100%;
+    }
+    .money-cluster-bags .money-item + .money-item {
+      margin-left: -30px;
+    }
+    .money-cluster-bundles {
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      margin-left: -14px;
+      margin-right: -8px;
+      z-index: 4;
+    }
+    .money-cluster-bundles .money-item + .money-item {
+      margin-bottom: -21px;
+    }
+    .money-cluster-notes {
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      margin-left: -12px;
+      z-index: 5;
+    }
+    .money-cluster-notes .money-item + .money-item {
+      margin-bottom: -17px;
+    }
+    .money-cluster-coins {
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      margin-left: -6px;
+      z-index: 6;
+    }
+    .money-cluster-coins .money-item + .money-item {
+      margin-bottom: -12px;
+    }
+    /* When crowded, pull assets tighter in front of each other */
+    .money-scene.is-crowded {
+      gap: 2px;
+      padding: 8px 4px 8px;
+    }
+    .money-scene.is-crowded .money-cluster-painting {
+      margin-right: 0;
+    }
+    .money-scene.is-crowded .money-cluster-bars .money-item + .money-item {
+      margin-left: -26px;
+    }
+    .money-scene.is-crowded .money-cluster-bags .money-item + .money-item {
+      margin-left: -36px;
+    }
+    .money-scene.is-crowded .money-cluster-bundles {
+      margin-left: -20px;
+      margin-right: -12px;
+    }
+    .money-scene.is-crowded .money-cluster-notes {
+      margin-left: -16px;
+    }
+    .money-scene.is-crowded .money-cluster-coins {
+      margin-left: -10px;
+    }
+    /* Deliberate visual boost for FV pile so it always feels larger than PV */
+    .money-scene.is-fv {
+      transform: scale(1.12);
+      transform-origin: bottom center;
+    }
+    .money-scene.is-fv.is-crowded {
+      transform: scale(1.04);
+      transform-origin: bottom center;
+    }
+    .money-scene.is-pv {
+      transform: scale(0.94);
+      transform-origin: bottom center;
+    }
+  </style>
+</head>
+<body class="antialiased pb-12">
+
+  <!-- Minimal Sky-Blue Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-sky-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-xl" aria-hidden="true">💸</span>
+        <span class="text-sm sm:text-lg font-extrabold tracking-tight text-sky-950">Time Value of Money Lab</span>
+      </div>
+      <div class="flex items-center gap-3 sm:gap-4">
+        <nav class="hidden md:flex items-center gap-4 text-xs font-bold text-sky-800">
+          <a href="#section-tvm" class="hover:text-sky-600 transition-colors">1. TVM (PV &amp; FV)</a>
+          <a href="#section-annuity" class="hover:text-sky-600 transition-colors">2. Annuity</a>
+          <a href="#section-formula" class="hover:text-sky-600 transition-colors">3. Calculator tricks</a>
+        </nav>
+        <!-- Top-Right Help Box Trigger -->
+        <button id="btn-help-open" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold border border-sky-200 transition-colors">
+          <i class="fa-solid fa-circle-question"></i>
+          <span>Help</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Help Modal (Glossary + Common Questions) -->
+  <div id="help-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl bg-white rounded-3xl border-2 border-sky-200 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-sky-50 border-b border-sky-200">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-book-open"></i></span>
+          <h2 class="text-sm sm:text-base font-extrabold text-sky-950">Help · Glossary &amp; Common Questions</h2>
+        </div>
+        <button id="btn-help-close" type="button" class="w-8 h-8 rounded-full bg-white hover:bg-sky-100 text-slate-700 flex items-center justify-center border border-sky-200" aria-label="Close help">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed max-h-[80vh] overflow-y-auto">
+        <!-- Glossary -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Glossary</h3>
+          <div class="grid grid-cols-1 gap-1.5 text-xs">
+            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100">
+              <strong class="text-sky-950">PV (Present Value):</strong> What future money is worth in your hand <em>today</em>.
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
+              <strong class="text-emerald-950">FV (Future Value):</strong> What today's money grows into in the <em>future</em> after earning interest.
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-100">
+              <strong class="text-amber-950">Annuity:</strong> Paying or receiving the <em>exact same amount</em> regularly every year (e.g., rent, EMI, SIP).
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div><strong class="text-slate-900"><code>t</code> (Time / Year):</strong> <code>t = 0</code> is Today, <code>t = 1</code> is Year 1, etc.</div>
+              <div><strong class="text-slate-900"><code>C</code> (Cash Flow):</strong> The equal payment amount made every year.</div>
+              <div><strong class="text-slate-900"><code>r</code> (Interest Rate):</strong> Yearly percentage rate (e.g., 10% = 0.10).</div>
+              <div><strong class="text-slate-900"><code>n</code> (Periods):</strong> Total number of years or payments.</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100">
+              <strong class="text-sky-950">Compounding vs. Discounting:</strong> Compounding moves money <em>forward</em> (×) to find FV. Discounting pulls money <em>backward</em> (÷) to find PV.
+            </div>
+          </div>
+        </div>
+
+        <!-- Common Questions (Tap to Dropdown) -->
+        <div class="space-y-2 pt-2 border-t border-sky-100">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Common Questions (Tap to expand)</h3>
+
+          <details class="group rounded-xl border border-sky-200 bg-white overflow-hidden">
+            <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer list-none font-bold text-xs text-slate-900 hover:bg-sky-50 transition-colors">
+              <span>Why is ₹100 today worth more than ₹100 next year?</span>
+              <i class="fa-solid fa-chevron-down text-[10px] text-sky-600 transition-transform duration-200 group-open:rotate-180 shrink-0"></i>
+            </summary>
+            <div class="px-3.5 pb-3 pt-1.5 text-xs text-slate-600 border-t border-sky-100">
+              Because ₹100 today can be invested in a bank or FD to earn interest—so by next year it becomes more than ₹100 (for example, ₹110 at 10%). Also, inflation slowly reduces what ₹100 can buy later.
+            </div>
+          </details>
+
+          <details class="group rounded-xl border border-sky-200 bg-white overflow-hidden">
+            <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer list-none font-bold text-xs text-slate-900 hover:bg-sky-50 transition-colors">
+              <span>What's the difference between Regular Annuity and Annuity Due?</span>
+              <i class="fa-solid fa-chevron-down text-[10px] text-sky-600 transition-transform duration-200 group-open:rotate-180 shrink-0"></i>
+            </summary>
+            <div class="px-3.5 pb-3 pt-1.5 text-xs text-slate-600 border-t border-sky-100">
+              <strong>Regular (Ordinary):</strong> You pay at the <em>end</em> of each year (Year 1, 2, 3…), like a loan EMI.<br>
+              <strong>Annuity Due:</strong> You pay at the <em>start</em> of each year (Year 0, 1, 2…), like house rent or school fees. Every payment earns <strong>1 extra year</strong> of interest!
+            </div>
+          </details>
+
+          <details class="group rounded-xl border border-sky-200 bg-white overflow-hidden">
+            <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer list-none font-bold text-xs text-slate-900 hover:bg-sky-50 transition-colors">
+              <span>Why is Annuity Due always equal to Regular × (1 + r)?</span>
+              <i class="fa-solid fa-chevron-down text-[10px] text-sky-600 transition-transform duration-200 group-open:rotate-180 shrink-0"></i>
+            </summary>
+            <div class="px-3.5 pb-3 pt-1.5 text-xs text-slate-600 border-t border-sky-100">
+              Because every single payment happens exactly 1 year earlier, so every payment gets multiplied by <code>(1 + r)</code> for that extra year. Multiplying the final total by <code>(1 + r)</code> gives the exact same result.
+            </div>
+          </details>
+
+          <details class="group rounded-xl border border-sky-200 bg-white overflow-hidden">
+            <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer list-none font-bold text-xs text-slate-900 hover:bg-sky-50 transition-colors">
+              <span>Why does a higher interest rate lower Present Value (PV)?</span>
+              <i class="fa-solid fa-chevron-down text-[10px] text-sky-600 transition-transform duration-200 group-open:rotate-180 shrink-0"></i>
+            </summary>
+            <div class="px-3.5 pb-3 pt-1.5 text-xs text-slate-600 border-t border-sky-100">
+              When interest rates are high, you need <em>less</em> money today to grow into the same future target. For example, to have ₹1,000 in 5 years, you need less cash today at 20% interest than at 5% interest.
+            </div>
+          </details>
+
+          <details class="group rounded-xl border border-sky-200 bg-white overflow-hidden">
+            <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer list-none font-bold text-xs text-slate-900 hover:bg-sky-50 transition-colors">
+              <span>How does the Calculator GT Trick work?</span>
+              <i class="fa-solid fa-chevron-down text-[10px] text-sky-600 transition-transform duration-200 group-open:rotate-180 shrink-0"></i>
+            </summary>
+            <div class="px-3.5 pb-3 pt-1.5 text-xs text-slate-600 border-t border-sky-100">
+              On a standard calculator, pressing <code>=</code> repeatedly multiplies (for FV) or divides (for PV) again and again. Pressing <code>GT</code> (Grand Total) automatically adds up every single result you saw on screen!
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: TIME VALUE OF MONEY (Single Amount PV & FV)              -->
+    <!-- =================================================================== -->
+    <section id="section-tvm" class="bg-white rounded-3xl border-2 border-sky-200 p-5 sm:p-7 shadow-md shadow-sky-100/80 scroll-mt-20">
+      <!-- Top Explanation Area -->
+      <div class="mb-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold mb-2">
+          <span>Section 1</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-sky-950 tracking-tight">
+          Time Value of Money?
+          <span class="text-base font-medium text-sky-600 ml-1">Why ₹100 today &gt; ₹100 tomorrow!</span>
+        </h1>
+        <div class="mt-3 max-w-3xl space-y-1.5 text-sm text-slate-700 leading-relaxed">
+          <p><strong class="text-sky-800">PV (Present Value):</strong> What future money is worth in your hand <em>today</em>.</p>
+          <p><strong class="text-emerald-700">FV (Future Value):</strong> What today's money grows into in the <em>future</em> after earning interest.</p>
+        </div>
+      </div>
+
+      <!-- Full-Width Visual Model (Top) + Controls Bar (Bottom) -->
+      <div class="space-y-5">
+        <!-- Top: Full-Width Visual PV & FV Model -->
+        <div class="w-full bg-gradient-to-br from-sky-50 to-white rounded-2xl border-2 border-sky-100 p-4 sm:p-6 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-800">PV &amp; FV Interactive Model</span>
+            <span id="lump-direction-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              Growing into the Future →
+            </span>
+          </div>
+
+          <!-- Big Wide Visual Comparison Boxes -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center my-2">
+            <!-- Today Box -->
+            <div class="md:col-span-5 relative bg-white rounded-2xl border-2 border-sky-300 pl-5 pr-4 py-4 sm:py-5 text-center shadow-sm flex flex-col justify-between min-h-[210px] overflow-hidden">
+              <!-- Razor-thin vertical PV bar indicator (left edge) -->
+              <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-sky-100" aria-hidden="true">
+                <div id="lump-bar-pv" class="w-full bg-sky-500 absolute bottom-0 left-0 transition-all duration-300 rounded-t-full" style="height: 62%;"></div>
+              </div>
+              <div>
+                <span class="text-xs font-bold text-sky-700 block">Today (Year 0)</span>
+                <div id="lump-today-label" class="text-[10.5px] text-slate-400 font-semibold mt-0.5">PV (You start with)</div>
+                <div id="lump-today-val" class="font-mono-num text-2xl sm:text-3xl font-extrabold text-sky-950 mt-1">₹10,000</div>
+              </div>
+              <!-- Dynamic Animated Money Pile (PV) -->
+              <div id="lump-pile-pv" class="mt-3 pt-2 border-t border-sky-100 flex items-end justify-center min-h-[126px] w-full overflow-hidden"></div>
+            </div>
+
+            <!-- Middle Arrow / Growth -->
+            <div class="md:col-span-2 flex flex-col items-center justify-center text-center py-2 px-1">
+              <span id="lump-arrow-text" class="text-[11px] font-mono-num font-bold text-sky-700 mb-1 whitespace-nowrap">× (1 + 0.10)⁵</span>
+              <div class="w-full flex items-center justify-center gap-1 text-sky-500">
+                <i id="lump-arrow-icon" class="fa-solid fa-circle-arrow-right text-xl"></i>
+              </div>
+              <span id="lump-interest-pill" class="mt-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-mono-num max-w-full leading-tight">
+                +₹6,105 interest
+              </span>
+            </div>
+
+            <!-- Future Box -->
+            <div class="md:col-span-5 relative bg-white rounded-2xl border-2 border-emerald-300 pl-4 pr-5 py-4 sm:py-5 text-center shadow-sm flex flex-col justify-between min-h-[210px] overflow-hidden">
+              <!-- Razor-thin vertical FV bar indicator (right edge) -->
+              <div class="absolute right-0 top-0 bottom-0 w-1.5 bg-emerald-100" aria-hidden="true">
+                <div id="lump-bar-fv" class="w-full bg-emerald-500 absolute bottom-0 left-0 transition-all duration-300 rounded-t-full" style="height: 100%;"></div>
+              </div>
+              <div>
+                <span id="lump-future-year" class="text-xs font-bold text-emerald-700 block">Future (Year 5)</span>
+                <div id="lump-future-label" class="text-[10.5px] text-slate-400 font-semibold mt-0.5">FV (It grows to)</div>
+                <div id="lump-future-val" class="font-mono-num text-2xl sm:text-3xl font-extrabold text-emerald-950 mt-1">₹16,105</div>
+              </div>
+              <!-- Dynamic Animated Money Pile (FV) -->
+              <div id="lump-pile-fv" class="mt-3 pt-2 border-t border-emerald-100 flex items-end justify-center min-h-[126px] w-full overflow-hidden"></div>
+            </div>
+          </div>
+
+          <!-- Compact Denomination Key -->
+          <!-- Compact Denomination Key (Painting kept hidden as an easter egg!) -->
+          <div class="mt-3 pt-2 border-t border-sky-100/80 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-xs font-semibold text-slate-600">
+            <span class="inline-flex items-center gap-1"><img src="assets/gold-bar.png" class="w-4 h-4 object-contain" alt="Gold bar" onerror="this.style.display='none'"> Gold = ₹10L</span>
+            <span class="inline-flex items-center gap-1"><img src="assets/silver-bar.png" class="w-4 h-4 object-contain" alt="Silver bar" onerror="this.style.display='none'"> Silver = ₹1L</span>
+            <span class="inline-flex items-center gap-1"><img src="assets/bag.png" class="w-4 h-4 object-contain" alt="Bag" onerror="this.style.display='none'"> Bag = ₹10,000</span>
+            <span class="inline-flex items-center gap-1"><img src="assets/bundle.png" class="w-4 h-4 object-contain" alt="Bundle" onerror="this.style.display='none'"> Bundle = ₹1,000</span>
+            <span class="inline-flex items-center gap-1"><img src="assets/note-o.png" class="w-4 h-4 object-contain" alt="Orange note" onerror="this.style.display='none'"> ₹500</span>
+            <span class="inline-flex items-center gap-1"><img src="assets/note-p.png" class="w-4 h-4 object-contain" alt="Purple note" onerror="this.style.display='none'"> ₹100</span>
+            <span class="inline-flex items-center gap-1"><img src="assets/note-g.png" class="w-4 h-4 object-contain" alt="Green note" onerror="this.style.display='none'"> ₹10</span>
+            <span class="inline-flex items-center gap-1"><img src="assets/coin.png" class="w-3.5 h-3.5 object-contain" alt="Coin" onerror="this.style.display='none'"> Coin = ₹1</span>
+          </div>
+        </div>
+
+        <!-- Bottom: Full-Width Single-Amount Controls -->
+        <aside class="w-full bg-sky-50/70 rounded-2xl border-2 border-sky-200 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-900">Controls</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+            <!-- Mode Switch: PV (Left) vs FV (Right) -->
+            <div class="grid grid-cols-2 gap-1 bg-white p-1 rounded-xl border border-sky-200">
+              <button id="btn-lump-pv" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-sky-50 transition-all">
+                Find PV (← Pull Back)
+              </button>
+              <button id="btn-lump-fv" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-500 text-white shadow-sm transition-all">
+                Find FV (Grow →)
+              </button>
+            </div>
+
+            <!-- Amount Slider -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label id="lump-amt-label" for="lump-slider-amt">Amount Today (PV)</label>
+                <span id="lump-val-amt" class="font-mono-num font-bold text-sky-900 bg-white px-2 py-0.5 rounded border border-sky-100">₹10,000</span>
+              </div>
+              <input id="lump-slider-amt" type="range" min="1000" max="100000" step="1000" value="10000" />
+            </div>
+
+            <!-- Interest Rate Slider -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="lump-slider-rate">Interest Rate per Year (r)</label>
+                <span id="lump-val-rate" class="font-mono-num font-bold text-sky-900 bg-white px-2 py-0.5 rounded border border-sky-100">10.0%</span>
+              </div>
+              <input id="lump-slider-rate" type="range" min="1" max="25" step="0.5" value="10" />
+            </div>
+
+            <!-- Duration Slider -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="lump-slider-years">Duration (n years)</label>
+                <span id="lump-val-years" class="font-mono-num font-bold text-sky-900 bg-white px-2 py-0.5 rounded border border-sky-100">5 yrs</span>
+              </div>
+              <input id="lump-slider-years" type="range" min="1" max="20" step="1" value="5" />
+            </div>
+          </div>
+
+          <p id="lump-takeaway" class="text-xs text-sky-900 bg-white/90 rounded-xl p-3 border border-sky-200 leading-relaxed">
+            Put <strong>₹10,000</strong> in a bank at <strong>10%</strong> for <strong>5 years</strong> and it grows into <strong>₹16,105</strong>!
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: ANNUITY (Regular/Ordinary vs Due + Interactive Model)    -->
+    <!-- =================================================================== -->
+    <section id="section-annuity" class="bg-white rounded-3xl border-2 border-sky-200 p-5 sm:p-7 shadow-md shadow-sky-100/80 scroll-mt-20">
+      <!-- Top Explanation Area -->
+      <div class="mb-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold mb-2">
+          <span>Section 2</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-sky-950 tracking-tight">
+          Annuity?
+          <span class="text-base font-medium text-sky-600 ml-1">Equal payments made regularly!</span>
+        </h2>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed max-w-3xl">
+          Instead of a single payment, an <strong>Annuity</strong> is paying or receiving the <strong>exact same amount</strong> every single year (like pocket money, house rent, or a loan EMI). There are two types:
+        </p>
+
+        <!-- Common PV / FV Toggle for Explanation Tiles (Synced Site-Wide) -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-sky-900">Show arrows for:</span>
+          <div class="inline-flex rounded-xl bg-sky-50 p-1 border border-sky-200">
+            <button id="btn-tile-pv" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition-all">
+              PV (← Pull back to Today)
+            </button>
+            <button id="btn-tile-fv" type="button" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-900 transition-all">
+              FV (Grow to Future →)
+            </button>
+          </div>
+        </div>
+
+        <!-- Regular vs Due Cards with Integrated Timeline Diagrams -->
+        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Regular / Ordinary Annuity Card -->
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-sky-900">1. Regular / Ordinary Annuity <span class="text-xs font-normal text-sky-700">(Pay at End)</span></h3>
+            <p class="text-xs text-slate-600">You pay at the <strong>end of each year</strong> (Year 1, Year 2, Year 3). Think of a loan EMI or salary!</p>
+            <div class="bg-white rounded-xl border border-sky-200 p-2.5">
+              <svg viewBox="0 0 320 96" class="w-full h-auto" role="img" aria-label="Regular Annuity 3-year timeline diagram">
+                <defs>
+                  <marker id="reg-arrow-fv" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#059669" />
+                  </marker>
+                  <marker id="reg-arrow-pv" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7" />
+                  </marker>
+                </defs>
+                <!-- Main Timeline -->
+                <line x1="30" y1="30" x2="290" y2="30" stroke="#334155" stroke-width="2" />
+                <line x1="30" y1="23" x2="30" y2="37" stroke="#334155" stroke-width="2" />
+                <line x1="116" y1="23" x2="116" y2="37" stroke="#334155" stroke-width="2" />
+                <line x1="203" y1="23" x2="203" y2="37" stroke="#334155" stroke-width="2" />
+                <line x1="290" y1="23" x2="290" y2="37" stroke="#334155" stroke-width="2" />
+                <!-- Year Labels -->
+                <text x="30" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">Year 0</text>
+                <text x="116" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">Year 1</text>
+                <text x="203" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">Year 2</text>
+                <text x="290" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">Year 3</text>
+                <!-- Payment Dots -->
+                <circle cx="116" cy="48" r="6" fill="#0284c7" />
+                <circle cx="203" cy="48" r="6" fill="#0284c7" />
+                <circle cx="290" cy="48" r="6" fill="#0284c7" />
+                <!-- PV Arrows (Backward to Year 0) -->
+                <g class="tile-pv-arrows">
+                  <path d="M 116 55 Q 73 74 34 55" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#reg-arrow-pv)" />
+                  <path d="M 203 55 Q 116 80 34 55" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#reg-arrow-pv)" />
+                  <path d="M 290 55 Q 160 88 34 55" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#reg-arrow-pv)" />
+                </g>
+                <!-- FV Arrows (Forward to Year 3) -->
+                <g class="tile-fv-arrows hidden">
+                  <path d="M 116 55 Q 203 82 286 55" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#reg-arrow-fv)" />
+                  <path d="M 203 55 Q 246 70 286 55" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#reg-arrow-fv)" />
+                </g>
+                <text x="160" y="90" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0369a1">Payments at the end of year (Year 1, 2, 3)</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Annuity Due Card -->
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-amber-900">2. Annuity Due <span class="text-xs font-normal text-amber-700">(Pay at Start)</span></h3>
+            <p class="text-xs text-slate-600">You pay right at the <strong>start of each year</strong> (Year 0, Year 1, Year 2). Think of house rent or school fees!</p>
+            <div class="bg-white rounded-xl border border-amber-200 p-2.5">
+              <svg viewBox="0 0 320 96" class="w-full h-auto" role="img" aria-label="Annuity Due 3-year timeline diagram">
+                <defs>
+                  <marker id="due-arrow-fv" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#059669" />
+                  </marker>
+                  <marker id="due-arrow-pv" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#d97706" />
+                  </marker>
+                </defs>
+                <!-- Main Timeline -->
+                <line x1="30" y1="30" x2="290" y2="30" stroke="#334155" stroke-width="2" />
+                <line x1="30" y1="23" x2="30" y2="37" stroke="#334155" stroke-width="2" />
+                <line x1="116" y1="23" x2="116" y2="37" stroke="#334155" stroke-width="2" />
+                <line x1="203" y1="23" x2="203" y2="37" stroke="#334155" stroke-width="2" />
+                <line x1="290" y1="23" x2="290" y2="37" stroke="#334155" stroke-width="2" />
+                <!-- Year Labels -->
+                <text x="30" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Year 0</text>
+                <text x="116" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Year 1</text>
+                <text x="203" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Year 2</text>
+                <text x="290" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">Year 3</text>
+                <!-- Payment Dots -->
+                <circle cx="30" cy="48" r="6" fill="#d97706" />
+                <circle cx="116" cy="48" r="6" fill="#d97706" />
+                <circle cx="203" cy="48" r="6" fill="#d97706" />
+                <!-- PV Arrows (Backward to Year 0) -->
+                <g class="tile-pv-arrows">
+                  <path d="M 116 55 Q 73 74 34 55" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#due-arrow-pv)" />
+                  <path d="M 203 55 Q 116 84 34 55" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#due-arrow-pv)" />
+                </g>
+                <!-- FV Arrows (Forward to Year 3) -->
+                <g class="tile-fv-arrows hidden">
+                  <path d="M 30 55 Q 160 88 286 55" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#due-arrow-fv)" />
+                  <path d="M 116 55 Q 203 74 286 55" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#due-arrow-fv)" />
+                  <path d="M 203 55 Q 246 66 286 55" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#due-arrow-fv)" />
+                </g>
+                <text x="160" y="90" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b45309">Payments at the start of year (Year 0, 1, 2)</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-3 text-xs text-sky-900 bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5">
+          <strong>Simple shorthand:</strong> Going forward, we will call <strong>Year</strong> as <strong><code class="font-mono-num font-bold">t</code></strong> (for time). So <strong>Year 0</strong> (Today) = <code class="font-mono-num font-bold">t = 0</code>, <strong>Year 1</strong> = <code class="font-mono-num font-bold">t = 1</code>, <strong>Year 2</strong> = <code class="font-mono-num font-bold">t = 2</code>, and so on!
+        </p>
+      </div>
+
+      <!-- Interactive Annuity Model (Left) + Controls (Right) -->
+      <div id="annuity-zone" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left: KPI Cards + SVG Timeline -->
+        <div class="lg:col-span-8 flex flex-col justify-between space-y-4">
+          <!-- KPI Strip -->
+          <div class="grid grid-cols-3 gap-3">
+            <div id="card-kpi-pv" class="bg-white rounded-2xl border-2 border-sky-400 p-3 sm:p-4 shadow-sm transition-all">
+              <span class="text-xs font-bold text-slate-500 block">Today's Value (PV)</span>
+              <div id="kpi-pv" class="font-mono-num text-lg sm:text-2xl font-extrabold text-sky-950 mt-0.5">₹37,908</div>
+              <span id="kpi-pv-diff" class="text-[11px] font-mono-num text-slate-500">Worth today</span>
+            </div>
+            <div id="card-kpi-fv" class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm transition-all">
+              <span class="text-xs font-bold text-slate-500 block">Future Value (FV)</span>
+              <div id="kpi-fv" class="font-mono-num text-lg sm:text-2xl font-extrabold text-emerald-950 mt-0.5">₹61,051</div>
+              <span id="kpi-fv-diff" class="text-[11px] font-mono-num text-slate-500">Worth at end</span>
+            </div>
+            <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-3 sm:p-4 shadow-sm">
+              <span class="text-xs font-bold text-slate-500 block">Cash Put In</span>
+              <div id="kpi-total-cf" class="font-mono-num text-lg sm:text-2xl font-extrabold text-slate-900 mt-0.5">₹50,000</div>
+              <span id="kpi-interest-note" class="text-[11px] font-mono-num text-emerald-700 font-bold">+₹11,051 interest</span>
+            </div>
+          </div>
+
+          <!-- SVG Timeline Card -->
+          <div class="bg-gradient-to-br from-sky-50/70 to-white rounded-2xl border-2 border-sky-100 p-4 flex-1 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-900 block">Annuity Timeline Model</span>
+                <span class="text-xs text-slate-500">Stacked view: see each payment + its interest/discount</span>
+              </div>
+              <button id="btn-timeline-fullscreen" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold border border-sky-200 transition-colors">
+                <i class="fa-solid fa-expand"></i>
+                <span>Full Screen Details</span>
+              </button>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <svg id="timeline-svg" viewBox="0 0 760 285" class="w-full h-auto min-w-[520px] select-none" role="img" aria-label="Interactive annuity payment timeline"></svg>
+            </div>
+            <!-- Compact Legend -->
+            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-500 inline-block"></span> Cash Payment (C)</span>
+              <span id="legend-extra-item" class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Interest Earned</span>
+              <span class="text-slate-400">· Hover or tap any bar for exact math</span>
+            </div>
+            <div id="inspector-bar" class="mt-2 pt-2 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="inspector-prompt" class="text-slate-500">Hover or click any payment bar above to see how much that single payment is worth.</span>
+              <span id="inspector-math" class="font-mono-num font-bold text-sky-900 bg-sky-100 px-2.5 py-0.5 rounded-lg hidden"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Annuity Controls -->
+        <aside class="lg:col-span-4 bg-sky-50/70 rounded-2xl border-2 border-sky-200 p-4 sm:p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-900">Controls</span>
+              <button id="btn-reset" type="button" class="text-xs font-bold text-sky-700 hover:underline">Reset</button>
+            </div>
+
+            <!-- Annuity Type -->
+            <div>
+              <span class="text-xs font-bold text-slate-600 block mb-1">1. Type of Annuity</span>
+              <div class="grid grid-cols-2 gap-1 bg-white p-1 rounded-xl border border-sky-200">
+                <button id="btn-mode-ordinary" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition-all">
+                  Regular
+                </button>
+                <button id="btn-mode-due" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-amber-50 transition-all">
+                  Annuity Due
+                </button>
+              </div>
+              <span class="block text-[11px] text-slate-500 mt-1">Regular: end of year · Due: start of year (+1 yr growth).</span>
+            </div>
+
+            <!-- Target Value (PV vs FV) -->
+            <div>
+              <span class="text-xs font-bold text-slate-600 block mb-1">2. Trace Direction</span>
+              <div class="grid grid-cols-2 gap-1 bg-white p-1 rounded-xl border border-sky-200">
+                <button id="btn-trace-pv" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition-all">
+                  PV (← Today)
+                </button>
+                <button id="btn-trace-fv" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-emerald-50 transition-all">
+                  FV (Future →)
+                </button>
+              </div>
+            </div>
+
+            <!-- Sliders -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="slider-cf">Payment per Year (C)</label>
+                <span id="val-cf" class="font-mono-num font-bold text-sky-900 bg-white px-2 py-0.5 rounded border border-sky-100">₹1,000</span>
+              </div>
+              <input id="slider-cf" type="range" min="1000" max="100000" step="1000" value="1000" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="slider-rate">Interest Rate (r)</label>
+                <span id="val-rate" class="font-mono-num font-bold text-sky-900 bg-white px-2 py-0.5 rounded border border-sky-100">10.0%</span>
+              </div>
+              <input id="slider-rate" type="range" min="1" max="25" step="0.5" value="10" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="slider-periods">Number of Years (n)</label>
+                <span id="val-periods" class="font-mono-num font-bold text-sky-900 bg-white px-2 py-0.5 rounded border border-sky-100">3 yrs</span>
+              </div>
+              <input id="slider-periods" type="range" min="2" max="15" step="1" value="3" />
+            </div>
+          </div>
+
+          <div id="intuition-box" class="rounded-xl p-3 bg-white border border-sky-200 text-xs text-slate-700 leading-relaxed">
+            <span id="intuition-text"><strong>Regular / Ordinary:</strong> First payment is at the <strong>end of Year 1</strong>.</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: A) UNDERSTANDING THE FORMULA & B) CALCULATOR TRICK       -->
+    <!-- =================================================================== -->
+    <section id="section-formula" class="bg-white rounded-3xl border-2 border-sky-200 p-5 sm:p-7 shadow-md shadow-sky-100/80 space-y-8 scroll-mt-20">
+
+      <!-- 3A: Understanding the Formula -->
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold mb-2">
+          <span>Section 3 · Part A</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-sky-950 tracking-tight">
+          Understanding the Formula
+        </h2>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed max-w-3xl">
+          An <strong>Annuity</strong> is nothing scary—it is literally just the <strong>sum (total) of individual PVs or FVs</strong> added together! The shortcut formula just saves you from adding them one by one.
+        </p>
+
+        <!-- 4 Clear Formula Cards -->
+        <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Single Amount Formulas</h3>
+            <div class="bg-white rounded-xl p-3 border border-sky-100 font-mono-num text-xs sm:text-sm">
+              <span class="font-bold text-sky-700">PV</span> = FV ÷ (1 + r)<sup>n</sup>
+              <span class="block text-xs font-sans text-slate-500 mt-1">Pull a future amount back to today.</span>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-sky-100 font-mono-num text-xs sm:text-sm">
+              <span class="font-bold text-emerald-700">FV</span> = PV × (1 + r)<sup>n</sup>
+              <span class="block text-xs font-sans text-slate-500 mt-1">Push today's money into the future.</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900 text-slate-100 p-4 space-y-3 font-mono-num text-xs sm:text-sm">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-300 font-sans">Annuity Formulas (Live)</h3>
+              <span id="formula-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200">Regular</span>
+            </div>
+            <div id="formula-pv-display" class="pb-2.5 border-b border-slate-700/80"></div>
+            <div id="formula-fv-display"></div>
+          </div>
+        </div>
+
+        <!-- Visual Summation Explanation -->
+        <div class="mt-4 rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-950 space-y-2.5">
+          <div>
+            <strong>Quick Summary:</strong> For <span id="explain-n" class="font-mono-num font-bold">3</span> years, an Annuity is just the <strong>sum of each payment's individual value</strong>:
+            <div class="mt-1.5 space-y-1.5 font-mono-num text-xs">
+              <div class="bg-white/80 px-3 py-2 rounded-xl border border-amber-200/80 overflow-x-auto">
+                <strong class="text-sky-800">Total PV</strong> = PV(Year 1) + PV(Year 2) + ... + PV(Year n)
+              </div>
+              <div class="bg-white/80 px-3 py-2 rounded-xl border border-emerald-200/80 overflow-x-auto">
+                <strong class="text-emerald-800">Total FV</strong> = FV(Year 1) + FV(Year 2) + ... + FV(Year n)
+              </div>
+            </div>
+          </div>
+
+          <!-- Dropdown: Why Annuity Due = Regular × (1 + r) -->
+          <details class="group bg-white/90 rounded-xl border border-amber-300 overflow-hidden">
+            <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer list-none font-bold text-xs text-amber-950 hover:bg-amber-100/60 transition-colors">
+              <span><i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i> Why is Annuity Due just Regular Annuity × (1 + r)?</span>
+              <span class="text-xs font-semibold text-amber-700 inline-flex items-center gap-1">
+                <span>View explanation</span>
+                <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 group-open:rotate-180"></i>
+              </span>
+            </summary>
+            <div class="px-3.5 pb-3.5 pt-2 border-t border-amber-200 text-xs text-slate-700 leading-relaxed space-y-2">
+              <p>
+                In a <strong>Regular Annuity</strong>, every payment happens at the <strong>end</strong> of the year (Year 1, Year 2, Year 3…).
+                In an <strong>Annuity Due</strong>, every single payment happens at the <strong>start</strong> of the year (Year 0, Year 1, Year 2…)—exactly <strong>1 full year earlier</strong>!
+              </p>
+              <p>
+                Because every single payment gets <strong>1 extra year of interest</strong>, each payment is multiplied by <strong>(1 + r)</strong>. And since multiplying every term in a sum by <strong>(1 + r)</strong> is the same as multiplying the final total by <strong>(1 + r)</strong>:
+              </p>
+              <div class="font-mono-num text-xs bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-amber-950 space-y-1">
+                <div><strong>PV (Annuity Due)</strong> = PV (Regular) × (1 + r)</div>
+                <div><strong>FV (Annuity Due)</strong> = FV (Regular) × (1 + r)</div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Annuity Comparison Strip -->
+          <div class="pt-1">
+            <span class="block text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-1.5">Annuity Comparison (PV &amp; FV)</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-num">
+              <div class="bg-white/90 px-3 py-2 rounded-xl border border-amber-200 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-sans font-bold text-sky-800">Regular Annuity</span>
+                <span class="text-slate-700">PV: <strong id="compare-ord-pv">₹2,487</strong> &nbsp;·&nbsp; FV: <strong id="compare-ord-fv">₹3,310</strong></span>
+              </div>
+              <div class="bg-white/90 px-3 py-2 rounded-xl border border-amber-300 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-sans font-bold text-amber-800">Annuity Due <span class="font-normal">(× 1+r)</span></span>
+                <span class="text-slate-700">PV: <strong id="compare-due-pv">₹2,736</strong> &nbsp;·&nbsp; FV: <strong id="compare-due-fv">₹3,641</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <hr class="border-sky-100 border-t-2" />
+
+      <!-- 3B: Calculator Trick -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-1.5">
+              <span>Section 3 · Part B</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-sky-950 flex items-center gap-2">
+              <i class="fa-solid fa-calculator text-emerald-600"></i>
+              <span>Calculator Trick</span>
+            </h3>
+            <p class="text-xs text-slate-600 mt-0.5">Standard calculators don't have power buttons like xⁿ. Pressing <strong>=</strong> repeats the step, and <strong>GT</strong> adds them all up!</p>
+          </div>
+
+          <!-- Synchronized Controls -->
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-500">Annuity:</span>
+              <div class="inline-flex rounded-xl bg-sky-50 p-1 border border-sky-200">
+                <button id="btn-calc-mode-ordinary" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition-all">Regular</button>
+                <button id="btn-calc-mode-due" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">Due</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-500">Find:</span>
+              <div class="inline-flex rounded-xl bg-sky-50 p-1 border border-sky-200">
+                <button id="btn-calc-mode-pv" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition-all">PV</button>
+                <button id="btn-calc-mode-fv" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-900 transition-all">FV</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explicit "=" Press Count Banner -->
+        <div class="mb-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-emerald-950">
+              <span class="font-bold">Press <kbd class="px-1.5 py-0.5 bg-white border border-emerald-300 rounded font-mono-num">=</kbd> exactly:</span>
+              <span id="calc-eq-count-badge" class="font-mono-num font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">5 times</span>
+            </div>
+            <span id="calc-shortcut-summary" class="font-mono-num font-bold text-emerald-800">1 ÷ 1.1 → (= × 5) → GT</span>
+          </div>
+          <p id="calc-logic-inline" class="text-xs text-emerald-900/90 leading-snug"></p>
+        </div>
+
+        <!-- Virtual Calculator Screen -->
+        <div class="bg-slate-800 rounded-2xl p-4 sm:p-5 border-2 border-slate-700 shadow-inner mb-4">
+          <div class="flex items-center justify-between text-xs font-mono-num text-slate-400 mb-2">
+            <span>STEP <span id="calc-step-num" class="text-emerald-400 font-bold">0</span> / <span id="calc-step-total">8</span></span>
+            <span class="px-2 py-0.5 rounded bg-slate-700 text-amber-300 font-bold">GT MEMORY</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 items-end bg-[#c7d2c4] text-slate-900 rounded-xl px-4 py-3 font-mono-num border border-slate-600">
+            <div>
+              <span class="block text-[11px] uppercase tracking-wider text-slate-600 font-bold">Calculator Screen</span>
+              <span id="calc-screen-val" class="text-xl sm:text-2xl font-bold">0</span>
+            </div>
+            <div class="text-right border-l border-slate-400/50 pl-3">
+              <span class="block text-[11px] uppercase tracking-wider text-slate-600 font-bold">Hidden GT Sum</span>
+              <span id="calc-gt-val" class="text-xl sm:text-2xl font-bold text-emerald-900">0.0000</span>
+            </div>
+          </div>
+          <p id="calc-step-desc" class="mt-3 text-xs sm:text-sm text-slate-200 font-medium min-h-[2.2rem]"></p>
+        </div>
+
+        <!-- Keystroke Sequence Pills -->
+        <div id="calc-keys-strip" class="flex flex-wrap gap-1.5 mb-4"></div>
+
+        <!-- Step Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-calc-reset" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Clear (AC)
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="btn-calc-all" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 transition-colors">
+              Show Final Answer
+            </button>
+            <button id="btn-calc-next" type="button" class="calc-btn px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+              Next Key <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full bg-white/90 backdrop-blur border-t border-sky-200 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p class="text-xs sm:text-sm text-slate-600">
+        © 2026 Made by <span class="text-sky-950 font-bold">Rigved Kasab</span>
+      </p>
+      <a href="https://rigvedkasab.github.io" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs sm:text-sm font-bold border border-sky-200 shadow-sm transition-colors">
+        <i class="fa-solid fa-house text-xs"></i>
+        <span>Explore more projects</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- Full Screen Annuity Details Modal -->
+  <div id="timeline-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-5">
+    <div class="w-full max-w-6xl max-h-[95vh] bg-white rounded-3xl border-2 border-sky-200 shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-sky-50 border-b border-sky-200">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center text-sm"><i class="fa-solid fa-chart-column"></i></span>
+          <div>
+            <h2 id="modal-title" class="text-sm sm:text-base font-extrabold text-sky-950">Regular Annuity — Future Value (FV) Full Breakdown</h2>
+            <p id="modal-subtitle" class="text-xs text-slate-600">Every single payment stacked with its exact interest/discount and final sum.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-white p-1 border border-sky-200">
+            <button id="btn-modal-ordinary" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white">Regular</button>
+            <button id="btn-modal-due" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600">Due</button>
+          </div>
+          <div class="inline-flex rounded-xl bg-white p-1 border border-sky-200">
+            <button id="btn-modal-pv" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white">PV</button>
+            <button id="btn-modal-fv" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600">FV</button>
+          </div>
+          <button id="btn-timeline-modal-close" type="button" class="w-8 h-8 rounded-full bg-white hover:bg-sky-100 text-slate-700 flex items-center justify-center border border-sky-200" aria-label="Close full screen">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- Large Detailed SVG Chart -->
+        <div class="bg-gradient-to-br from-sky-50/70 to-white rounded-2xl border-2 border-sky-100 p-3 sm:p-5 overflow-x-auto">
+          <svg id="modal-timeline-svg" viewBox="0 0 920 340" class="w-full h-auto min-w-[680px] select-none" role="img" aria-label="Full screen detailed annuity breakdown"></svg>
+        </div>
+
+        <!-- Year-by-Year Detailed Table -->
+        <div class="rounded-2xl border border-sky-200 overflow-hidden">
+          <div class="bg-sky-50 px-4 py-2.5 border-b border-sky-200 flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Payment-by-Payment Math Table</span>
+            <span id="modal-table-summary" class="text-xs font-mono-num font-bold text-emerald-800"></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-white text-slate-500 border-b border-sky-100 font-bold">
+                <tr>
+                  <th class="px-4 py-2.5">Payment #</th>
+                  <th class="px-4 py-2.5">When Paid (t)</th>
+                  <th class="px-4 py-2.5">Cash Paid (C)</th>
+                  <th class="px-4 py-2.5" id="modal-col-years">Years of Growth</th>
+                  <th class="px-4 py-2.5" id="modal-col-formula">Formula</th>
+                  <th class="px-4 py-2.5" id="modal-col-factor">PV / FV Factor</th>
+                  <th class="px-4 py-2.5" id="modal-col-extra">Interest Earned</th>
+                  <th class="px-4 py-2.5 text-right" id="modal-col-final">Value at End (FV)</th>
+                </tr>
+              </thead>
+              <tbody id="modal-table-body" class="divide-y divide-sky-50 font-mono-num text-xs"></tbody>
+              <tfoot class="bg-sky-50 font-mono-num font-extrabold text-sky-950 border-t-2 border-sky-200">
+                <tr>
+                  <td colspan="2" class="px-4 py-2.5 font-sans">TOTAL SUM</td>
+                  <td id="modal-foot-cf" class="px-4 py-2.5"></td>
+                  <td colspan="2" class="px-4 py-2.5 text-slate-500 font-sans font-normal text-xs">Every block added together</td>
+                  <td id="modal-foot-factor" class="px-4 py-2.5 text-sky-800"></td>
+                  <td id="modal-foot-extra" class="px-4 py-2.5"></td>
+                  <td id="modal-foot-total" class="px-4 py-2.5 text-right"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Central application state
+    const state = {
+      lumpMode: 'fv',
+      lumpAmt: 10000,
+      lumpRate: 10,
+      lumpYears: 5,
+      mode: 'ordinary',
+      traceTarget: 'fv',
+      cf: 1000,
+      rate: 10,
+      periods: 3,
+      hoveredIndex: null,
+      calcStep: 0
+    };
+
+    const formatINR = (num) => {
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    };
+
+    const formatINRDec = (num) => {
+      return '₹' + Number(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    // Cached DOM element references
+    const els = {
+      helpModal: document.getElementById('help-modal'),
+      btnHelpOpen: document.getElementById('btn-help-open'),
+      btnHelpClose: document.getElementById('btn-help-close'),
+
+      btnLumpFv: document.getElementById('btn-lump-fv'),
+      btnLumpPv: document.getElementById('btn-lump-pv'),
+      lumpSliderAmt: document.getElementById('lump-slider-amt'),
+      lumpSliderRate: document.getElementById('lump-slider-rate'),
+      lumpSliderYears: document.getElementById('lump-slider-years'),
+      lumpAmtLabel: document.getElementById('lump-amt-label'),
+      lumpValAmt: document.getElementById('lump-val-amt'),
+      lumpValRate: document.getElementById('lump-val-rate'),
+      lumpValYears: document.getElementById('lump-val-years'),
+      lumpDirectionBadge: document.getElementById('lump-direction-badge'),
+      lumpTodayLabel: document.getElementById('lump-today-label'),
+      lumpTodayVal: document.getElementById('lump-today-val'),
+      lumpArrowText: document.getElementById('lump-arrow-text'),
+      lumpArrowIcon: document.getElementById('lump-arrow-icon'),
+      lumpInterestPill: document.getElementById('lump-interest-pill'),
+      lumpFutureYear: document.getElementById('lump-future-year'),
+      lumpFutureLabel: document.getElementById('lump-future-label'),
+      lumpFutureVal: document.getElementById('lump-future-val'),
+      lumpPilePv: document.getElementById('lump-pile-pv'),
+      lumpPileFv: document.getElementById('lump-pile-fv'),
+      lumpBarPv: document.getElementById('lump-bar-pv'),
+      lumpBarFv: document.getElementById('lump-bar-fv'),
+      lumpTakeaway: document.getElementById('lump-takeaway'),
+
+      annuityZone: document.getElementById('annuity-zone'),
+      btnTilePv: document.getElementById('btn-tile-pv'),
+      btnTileFv: document.getElementById('btn-tile-fv'),
+      btnOrdinary: document.getElementById('btn-mode-ordinary'),
+      btnDue: document.getElementById('btn-mode-due'),
+      btnTracePv: document.getElementById('btn-trace-pv'),
+      btnTraceFv: document.getElementById('btn-trace-fv'),
+      btnReset: document.getElementById('btn-reset'),
+      sliderCf: document.getElementById('slider-cf'),
+      sliderRate: document.getElementById('slider-rate'),
+      sliderPeriods: document.getElementById('slider-periods'),
+      valCf: document.getElementById('val-cf'),
+      valRate: document.getElementById('val-rate'),
+      valPeriods: document.getElementById('val-periods'),
+      intuitionBox: document.getElementById('intuition-box'),
+      intuitionText: document.getElementById('intuition-text'),
+
+      cardKpiPv: document.getElementById('card-kpi-pv'),
+      cardKpiFv: document.getElementById('card-kpi-fv'),
+      kpiPv: document.getElementById('kpi-pv'),
+      kpiPvDiff: document.getElementById('kpi-pv-diff'),
+      kpiFv: document.getElementById('kpi-fv'),
+      kpiFvDiff: document.getElementById('kpi-fv-diff'),
+      kpiTotalCf: document.getElementById('kpi-total-cf'),
+      kpiInterestNote: document.getElementById('kpi-interest-note'),
+
+      timelineSvg: document.getElementById('timeline-svg'),
+      legendExtraItem: document.getElementById('legend-extra-item'),
+      btnTimelineFullscreen: document.getElementById('btn-timeline-fullscreen'),
+      timelineModal: document.getElementById('timeline-modal'),
+      btnTimelineModalClose: document.getElementById('btn-timeline-modal-close'),
+      btnModalOrdinary: document.getElementById('btn-modal-ordinary'),
+      btnModalDue: document.getElementById('btn-modal-due'),
+      btnModalPv: document.getElementById('btn-modal-pv'),
+      btnModalFv: document.getElementById('btn-modal-fv'),
+      modalTitle: document.getElementById('modal-title'),
+      modalSubtitle: document.getElementById('modal-subtitle'),
+      modalTimelineSvg: document.getElementById('modal-timeline-svg'),
+      modalTableSummary: document.getElementById('modal-table-summary'),
+      modalColYears: document.getElementById('modal-col-years'),
+      modalColFormula: document.getElementById('modal-col-formula'),
+      modalColFactor: document.getElementById('modal-col-factor'),
+      modalColExtra: document.getElementById('modal-col-extra'),
+      modalColFinal: document.getElementById('modal-col-final'),
+      modalTableBody: document.getElementById('modal-table-body'),
+      modalFootCf: document.getElementById('modal-foot-cf'),
+      modalFootFactor: document.getElementById('modal-foot-factor'),
+      modalFootExtra: document.getElementById('modal-foot-extra'),
+      modalFootTotal: document.getElementById('modal-foot-total'),
+      inspectorPrompt: document.getElementById('inspector-prompt'),
+      inspectorMath: document.getElementById('inspector-math'),
+
+      formulaBadge: document.getElementById('formula-badge'),
+      formulaPvDisplay: document.getElementById('formula-pv-display'),
+      formulaFvDisplay: document.getElementById('formula-fv-display'),
+      explainN: document.getElementById('explain-n'),
+      compareOrdPv: document.getElementById('compare-ord-pv'),
+      compareOrdFv: document.getElementById('compare-ord-fv'),
+      compareDuePv: document.getElementById('compare-due-pv'),
+      compareDueFv: document.getElementById('compare-due-fv'),
+
+      btnCalcModeOrdinary: document.getElementById('btn-calc-mode-ordinary'),
+      btnCalcModeDue: document.getElementById('btn-calc-mode-due'),
+      btnCalcModePv: document.getElementById('btn-calc-mode-pv'),
+      btnCalcModeFv: document.getElementById('btn-calc-mode-fv'),
+      calcEqCountBadge: document.getElementById('calc-eq-count-badge'),
+      calcShortcutSummary: document.getElementById('calc-shortcut-summary'),
+      calcLogicInline: document.getElementById('calc-logic-inline'),
+      calcStepNum: document.getElementById('calc-step-num'),
+      calcStepTotal: document.getElementById('calc-step-total'),
+      calcScreenVal: document.getElementById('calc-screen-val'),
+      calcGtVal: document.getElementById('calc-gt-val'),
+      calcStepDesc: document.getElementById('calc-step-desc'),
+      calcKeysStrip: document.getElementById('calc-keys-strip'),
+      btnCalcReset: document.getElementById('btn-calc-reset'),
+      btnCalcAll: document.getElementById('btn-calc-all'),
+      btnCalcNext: document.getElementById('btn-calc-next')
+    };
+
+    /**
+     * Interactive Stacked-Block Annuity Timeline SVG Renderer
+     */
+    function renderTimeline(tvm, svg = els.timelineSvg, isFullScreen = false) {
+      if (!svg) return;
+      const isFv = state.traceTarget === 'fv';
+      const W = isFullScreen ? 920 : 760;
+      const padLeft = isFullScreen ? 75 : 58;
+      const padRight = isFullScreen ? 75 : 58;
+      const axisY = isFullScreen ? 276 : 228;
+      const maxBarZone = isFullScreen ? 210 : 170;
+      const stepX = (W - padLeft - padRight) / Math.max(1, tvm.n);
+
+      const primaryColor = tvm.isDue ? '#d97706' : '#0284c7';
+      const extraColor = '#059669';
+      const anchorColor = isFv ? '#059669' : (tvm.isDue ? '#b45309' : '#0284c7');
+
+      if (!isFullScreen && els.legendExtraItem) {
+        els.legendExtraItem.innerHTML = isFv
+          ? `<span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Interest Earned (+)`
+          : `<span class="w-3 h-3 rounded-sm bg-rose-200 border border-rose-500 inline-block"></span> Value shrunk by waiting (−)`;
+      }
+
+      const cfTimes = [];
+      for (let i = 0; i < tvm.n; i++) cfTimes.push(tvm.isDue ? i : i + 1);
+
+      const totalAtAnchor = isFv ? tvm.fv : tvm.pv;
+      const totalExtra = isFv ? (tvm.fv - tvm.totalCf) : (tvm.totalCf - tvm.pv);
+      const scaleMax = Math.max(tvm.totalCf, totalAtAnchor, tvm.C * 1.6);
+      const hFor = (val) => Math.max(0, (val / scaleMax) * maxBarZone);
+
+      let html = `<line x1="${padLeft}" y1="${axisY}" x2="${W - padRight}" y2="${axisY}" stroke="#475569" stroke-width="2" />`;
+
+      // Shaded year blocks (1 block = 1 year)
+      for (let y = 0; y < tvm.n; y++) {
+        const bx = padLeft + y * stepX;
+        const fill = y % 2 === 0 ? 'rgba(186,230,253,0.35)' : 'rgba(224,242,254,0.2)';
+        html += `
+          <rect x="${bx}" y="${axisY + 2}" width="${stepX}" height="${isFullScreen ? 24 : 20}" fill="${fill}" stroke="#bae6fd" stroke-width="0.8" />
+          <text x="${bx + stepX / 2}" y="${axisY + (isFullScreen ? 18 : 15)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${isFullScreen ? 10.5 : 9}" font-weight="700" fill="#0369a1">Year ${y + 1}</text>
+        `;
+      }
+      for (let t = 0; t <= tvm.n; t++) {
+        const x = padLeft + t * stepX;
+        const isAnchor = (!isFv && t === 0) || (isFv && t === tvm.n);
+        html += `<line x1="${x}" y1="${axisY - 5}" x2="${x}" y2="${axisY + 6}" stroke="${isAnchor ? anchorColor : '#64748b'}" stroke-width="2.2" />`;
+        if (isAnchor) {
+          html += `
+            <rect x="${x - 38}" y="${axisY + (isFullScreen ? 29 : 25)}" width="76" height="18" rx="6" fill="${anchorColor}" opacity="0.14" />
+            <text x="${x}" y="${axisY + (isFullScreen ? 41 : 37)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="800" fill="${anchorColor}">${isFv ? 'TOTAL FV' : 'TOTAL PV'}</text>
+          `;
+        }
+      }
+
+      const barW = Math.min(isFullScreen ? 52 : 38, Math.max(24, stepX * 0.56));
+      const anchorT = isFv ? tvm.n : 0;
+
+      cfTimes.forEach((t, idx) => {
+        const x = padLeft + t * stepX;
+        const isHovered = state.hoveredIndex === idx;
+        const isDimmed = state.hoveredIndex !== null && !isHovered;
+        if (t === anchorT) return;
+
+        const yrs = isFv ? (tvm.n - t) : t;
+        const interest = isFv ? (tvm.C * Math.pow(1 + tvm.r, yrs) - tvm.C) : 0;
+        const pvPart = !isFv ? (tvm.C / Math.pow(1 + tvm.r, yrs)) : tvm.C;
+        const discountGap = !isFv ? (tvm.C - pvPart) : 0;
+
+        const baseH = hFor(isFv ? tvm.C : pvPart);
+        const topH = hFor(isFv ? interest : discountGap);
+        const baseY = axisY - baseH;
+        const topY = baseY - topH;
+
+        const shortC = `₹${(tvm.C / 1000).toFixed(tvm.C % 1000 === 0 ? 0 : 1)}k`;
+        const shortExtra = isFv
+          ? `+₹${Math.round(interest).toLocaleString('en-IN')}`
+          : `-₹${Math.round(discountGap).toLocaleString('en-IN')}`;
+
+        html += `
+          <g class="cf-bar-group" data-idx="${idx}" data-t="${t}" opacity="${isDimmed ? '0.4' : '1'}">
+            <rect x="${x - barW / 2}" y="${baseY}" width="${barW}" height="${baseH}" rx="4"
+              fill="${primaryColor}" stroke="#ffffff" stroke-width="1.5" class="cf-bar-rect" />
+            ${baseH > 18 ? `<text x="${x}" y="${baseY + baseH / 2 + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="${isFullScreen ? 10 : 8.5}" font-weight="700" fill="#ffffff">${isFv ? shortC : `₹${Math.round(pvPart).toLocaleString('en-IN')}`}</text>` : ''}
+            ${topH > 2 ? `
+              <rect x="${x - barW / 2}" y="${topY}" width="${barW}" height="${topH}" rx="3"
+                fill="${isFv ? extraColor : 'rgba(244,63,94,0.16)'}"
+                stroke="${isFv ? '#ffffff' : '#f43f5e'}"
+                stroke-width="${isFv ? '1.5' : '1.2'}"
+                stroke-dasharray="${isFv ? 'none' : '3 2'}" />
+            ` : ''}
+            <text x="${x}" y="${topY - 6}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="${isFullScreen ? 9.5 : 8.5}" font-weight="700" fill="${isFv ? '#047857' : '#be123c'}">${shortExtra}</text>
+            ${isFullScreen ? `<text x="${x}" y="${topY - 18}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#64748b">${yrs} yr${yrs === 1 ? '' : 's'}</text>` : ''}
+          </g>
+        `;
+      });
+
+      const anchorX = padLeft + anchorT * stepX;
+      const anchorBarW = Math.min(isFullScreen ? 62 : 44, barW + 8);
+      let cursorY = axisY;
+
+      for (let i = 0; i < tvm.n; i++) {
+        const blockVal = isFv ? tvm.C : (tvm.C / Math.pow(1 + tvm.r, cfTimes[i]));
+        const blockH = Math.max(10, hFor(blockVal));
+        cursorY -= blockH;
+        html += `
+          <rect x="${anchorX - anchorBarW / 2}" y="${cursorY}" width="${anchorBarW}" height="${blockH}" rx="3"
+            fill="${primaryColor}" stroke="#ffffff" stroke-width="1.5" />
+          ${blockH >= 13 ? `<text x="${anchorX}" y="${cursorY + blockH / 2 + 3.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="${isFullScreen ? 8.5 : 7}" font-weight="700" fill="#ffffff">${isFv ? `${(tvm.C / 1000).toFixed(tvm.C % 1000 === 0 ? 0 : 1)}k` : `₹${Math.round(blockVal).toLocaleString('en-IN')}`}</text>` : ''}
+        `;
+      }
+      if (isFv && totalExtra > 0) {
+        const intH = Math.max(14, hFor(totalExtra));
+        cursorY -= intH;
+        html += `
+          <rect x="${anchorX - anchorBarW / 2}" y="${cursorY}" width="${anchorBarW}" height="${intH}" rx="3"
+            fill="${extraColor}" stroke="#ffffff" stroke-width="1.5" />
+          <text x="${anchorX}" y="${cursorY + intH / 2 + 3.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="${isFullScreen ? 9 : 7.5}" font-weight="800" fill="#ffffff">+Int</text>
+        `;
+      } else if (!isFv && totalExtra > 0) {
+        const discH = Math.max(14, hFor(totalExtra));
+        cursorY -= discH;
+        html += `
+          <rect x="${anchorX - anchorBarW / 2}" y="${cursorY}" width="${anchorBarW}" height="${discH}" rx="3"
+            fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-width="1.4" stroke-dasharray="3 2" />
+          <text x="${anchorX}" y="${cursorY + discH / 2 + 3.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="${isFullScreen ? 8.5 : 7}" font-weight="800" fill="#be123c">−Disc</text>
+        `;
+      }
+
+      html += `
+        <text x="${anchorX}" y="${cursorY - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="${isFullScreen ? 11 : 9.5}" font-weight="800" fill="${anchorColor}">${isFullScreen ? formatINRDec(totalAtAnchor) : formatINR(totalAtAnchor)}</text>
+        ${isFullScreen ? `<text x="${anchorX}" y="${cursorY - 22}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#475569">${tvm.n} ${isFv ? 'Cash Blocks + Interest' : 'PV Blocks + Discount'}</text>` : ''}
+      `;
+
+      svg.innerHTML = html;
+
+      if (!isFullScreen) {
+        svg.querySelectorAll('.cf-bar-group').forEach((group) => {
+          const idx = parseInt(group.getAttribute('data-idx'), 10);
+          const t = parseInt(group.getAttribute('data-t'), 10);
+          group.addEventListener('mouseenter', () => {
+            state.hoveredIndex = idx;
+            updateInspector(tvm, t);
+            renderTimeline(tvm, els.timelineSvg, false);
+          });
+          group.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.hoveredIndex = state.hoveredIndex === idx ? null : idx;
+            if (state.hoveredIndex !== null) updateInspector(tvm, t);
+            else resetInspector();
+            renderTimeline(tvm, els.timelineSvg, false);
+          });
+        });
+
+        svg.onmouseleave = () => {
+          if (state.hoveredIndex !== null) {
+            state.hoveredIndex = null;
+            resetInspector();
+            renderTimeline(tvm, els.timelineSvg, false);
+          }
+        };
+      }
+    }
+
+    function renderModalDetails(tvm) {
+      const isFv = state.traceTarget === 'fv';
+      const typeName = tvm.isDue ? 'Annuity Due (Pay at Start)' : 'Regular / Ordinary Annuity (Pay at End)';
+      els.modalTitle.textContent = `${typeName} — ${isFv ? 'Future Value (FV)' : 'Present Value (PV)'}`;
+      els.modalSubtitle.textContent = `${tvm.n} equal payments of ${formatINR(tvm.C)} at ${state.rate.toFixed(1)}% per year.`;
+
+      els.btnModalOrdinary.className = !tvm.isDue ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600';
+      els.btnModalDue.className = tvm.isDue ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600';
+      els.btnModalPv.className = !isFv ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600';
+      els.btnModalFv.className = isFv ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600';
+
+      renderTimeline(tvm, els.modalTimelineSvg, true);
+
+      els.modalColYears.textContent = isFv ? 'Years of Growth' : 'Years Discounted';
+      els.modalColFormula.textContent = isFv ? 'C × (1+r)^yrs' : 'C ÷ (1+r)^yrs';
+      els.modalColFactor.textContent = isFv ? 'FV Factor' : 'PV Factor (DF)';
+      els.modalColExtra.textContent = isFv ? 'Interest Earned (+)' : 'Value shrunk by waiting (−)';
+      els.modalColFinal.textContent = isFv ? 'Value at End (FV)' : 'Value Today (PV)';
+      els.modalTableSummary.textContent = isFv
+        ? `${formatINRDec(tvm.totalCf)} + ${formatINRDec(tvm.fv - tvm.totalCf)} interest = ${formatINRDec(tvm.fv)}`
+        : `${formatINRDec(tvm.totalCf)} − ${formatINRDec(tvm.totalCf - tvm.pv)} discount = ${formatINRDec(tvm.pv)}`;
+
+      let rowsHtml = '';
+      for (let i = 0; i < tvm.n; i++) {
+        const t = tvm.isDue ? i : i + 1;
+        const yrs = isFv ? (tvm.n - t) : t;
+        const factor = isFv ? Math.pow(1 + tvm.r, yrs) : (1 / Math.pow(1 + tvm.r, yrs));
+        const val = tvm.C * factor;
+        const extra = isFv ? (val - tvm.C) : (tvm.C - val);
+        const formulaStr = isFv
+          ? `${formatINR(tvm.C)} × (1+${tvm.r.toFixed(2)})^${yrs}`
+          : `${formatINR(tvm.C)} ÷ (1+${tvm.r.toFixed(2)})^${yrs}`;
+
+        rowsHtml += `
+          <tr class="hover:bg-sky-50/60">
+            <td class="px-4 py-2 font-sans font-semibold text-slate-700">#${i + 1}</td>
+            <td class="px-4 py-2 text-sky-900 font-bold">Year ${t} (t=${t})</td>
+            <td class="px-4 py-2">${formatINRDec(tvm.C)}</td>
+            <td class="px-4 py-2 text-slate-600">${yrs} yr${yrs === 1 ? '' : 's'}</td>
+            <td class="px-4 py-2 text-slate-500">${formulaStr}</td>
+            <td class="px-4 py-2 font-bold text-sky-800">${factor.toFixed(4)}</td>
+            <td class="px-4 py-2 font-bold ${isFv ? 'text-emerald-700' : 'text-rose-600'}">${isFv ? '+' : '−'}${formatINRDec(extra)}</td>
+            <td class="px-4 py-2 text-right font-extrabold text-sky-950">${formatINRDec(val)}</td>
+          </tr>
+        `;
+      }
+      els.modalTableBody.innerHTML = rowsHtml;
+      els.modalFootCf.textContent = formatINRDec(tvm.totalCf);
+      els.modalFootFactor.textContent = (isFv ? tvm.fvaf : tvm.pvaf).toFixed(4);
+      els.modalFootExtra.textContent = isFv ? `+${formatINRDec(tvm.fv - tvm.totalCf)}` : `−${formatINRDec(tvm.totalCf - tvm.pv)}`;
+      els.modalFootExtra.className = `px-4 py-2.5 ${isFv ? 'text-emerald-700' : 'text-rose-600'}`;
+      els.modalFootTotal.textContent = formatINRDec(isFv ? tvm.fv : tvm.pv);
+    }
+
+    /**
+     * SMART PLACE-VALUE DENOMINATION ENGINE FOR PV & FV MONEY ILLUSTRATIONS
+     */
+    const MONEY_DENOMS = [
+      { name: 'Painting',    val: 5000000, src: 'assets/painting.png',   size: 'h-24 w-20', sizeCrowded: 'h-20 w-16', emoji: '🖼️' },
+      { name: 'Gold Bar',    val: 1000000, src: 'assets/gold-bar.png',   size: 'h-12 w-16', sizeCrowded: 'h-8 w-11',  emoji: '🟨' },
+      { name: 'Silver Bar',  val: 100000,  src: 'assets/silver-bar.png', size: 'h-11 w-14', sizeCrowded: 'h-7 w-10',  emoji: '⬜' },
+      { name: 'Bag',         val: 10000,   src: 'assets/bag.png',        size: 'h-14 w-14', sizeCrowded: 'h-11 w-11', emoji: '💰' },
+      { name: 'Bundle',      val: 1000,    src: 'assets/bundle.png',     size: 'h-8 w-10',  sizeCrowded: 'h-6 w-8',   emoji: '💵' },
+      { name: 'Orange Note', val: 500,     src: 'assets/note-o.png',     size: 'h-6 w-9',   sizeCrowded: 'h-5 w-7',   emoji: '🟧' },
+      { name: 'Purple Note', val: 100,     src: 'assets/note-p.png',     size: 'h-6 w-8',   sizeCrowded: 'h-4 w-6',   emoji: '🟪' },
+      { name: 'Green Note',  val: 10,      src: 'assets/note-g.png',     size: 'h-5 w-7',   sizeCrowded: 'h-4 w-6',   emoji: '🟩' },
+      { name: 'Coin',        val: 1,       src: 'assets/coin.png',       size: 'h-4 w-4',   emoji: '🪙' }
+    ];
+
+    function renderMoneyPile(container, amount, role = 'pv') {
+      if (!container) return;
+      let remaining = Math.round(amount);
+      const paintingItems = [];
+      const barItems = [];
+      const bagItems = [];
+      const bundleItems = [];
+      const noteItems = [];
+      const coinItems = [];
+
+      for (const denom of MONEY_DENOMS) {
+        if (remaining >= denom.val) {
+          const count = Math.floor(remaining / denom.val);
+          if (count > 0) {
+            const entry = { denom, count };
+            if (denom.name === 'Painting') paintingItems.push(entry);
+            else if (denom.val >= 100000) barItems.push(entry);
+            else if (denom.name === 'Bag') bagItems.push(entry);
+            else if (denom.name === 'Bundle') bundleItems.push(entry);
+            else if (denom.name === 'Coin') coinItems.push(entry);
+            else noteItems.push(entry);
+          }
+          remaining -= count * denom.val;
+        }
+      }
+
+      if (
+        paintingItems.length === 0 &&
+        barItems.length === 0 &&
+        bagItems.length === 0 &&
+        bundleItems.length === 0 &&
+        noteItems.length === 0 &&
+        coinItems.length === 0 &&
+        amount > 0
+      ) {
+        coinItems.push({ denom: MONEY_DENOMS[MONEY_DENOMS.length - 1], count: 1 });
+      }
+
+      const activeGroups = [paintingItems, barItems, bagItems, bundleItems, noteItems, coinItems].filter(g => g.length > 0).length;
+      const totalDrawn =
+        paintingItems.reduce((s, e) => s + e.count, 0) +
+        barItems.reduce((s, e) => s + e.count, 0) +
+        bagItems.reduce((s, e) => s + e.count, 0) +
+        bundleItems.reduce((s, e) => s + e.count, 0) +
+        noteItems.reduce((s, e) => s + e.count, 0) +
+        coinItems.reduce((s, e) => s + e.count, 0);
+      const isCrowded = totalDrawn >= 7 || activeGroups >= 4;
+
+      let animIdx = 0;
+      const makeItems = (entries, tiltDeg = 0) => {
+        let out = '';
+        for (const { denom, count } of entries) {
+          const sz = (isCrowded && denom.sizeCrowded) ? denom.sizeCrowded : denom.size;
+          for (let i = 0; i < count; i++) {
+            const delay = Math.min(animIdx * 16, 220);
+            const rot = tiltDeg ? `transform: rotate(${(i % 2 === 0 ? -1 : 1) * tiltDeg}deg);` : '';
+            animIdx++;
+            out += `<span class="money-item inline-flex items-center justify-center shrink-0 ${sz}" style="animation-delay:${delay}ms; ${rot}" title="${denom.name}: ₹${denom.val.toLocaleString('en-IN')}">` +
+              `<img src="${denom.src}" alt="${denom.name}" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />` +
+              `<span class="hidden items-center justify-center text-lg leading-none select-none" aria-hidden="true">${denom.emoji}</span>` +
+              `</span>`;
+          }
+        }
+        return out;
+      };
+
+      const parts = [];
+      if (paintingItems.length) parts.push(`<div class="money-cluster-painting">${makeItems(paintingItems)}</div>`);
+      if (barItems.length)      parts.push(`<div class="money-cluster-bars">${makeItems(barItems)}</div>`);
+      if (bagItems.length)      parts.push(`<div class="money-cluster-bags">${makeItems(bagItems)}</div>`);
+      if (bundleItems.length)   parts.push(`<div class="money-cluster-bundles">${makeItems(bundleItems)}</div>`);
+      if (noteItems.length)     parts.push(`<div class="money-cluster-notes">${makeItems(noteItems, 5)}</div>`);
+      if (coinItems.length)     parts.push(`<div class="money-cluster-coins">${makeItems(coinItems)}</div>`);
+
+      container.innerHTML = `<div class="money-scene is-${role}${isCrowded ? ' is-crowded' : ''}">${parts.join('')}</div>`;
+    }
+
+    /**
+     * SECTION 1: Single Amount PV & FV Updater
+     */
+    function updateLumpSum() {
+      const r = state.lumpRate / 100;
+      const n = state.lumpYears;
+      const amt = state.lumpAmt;
+      const factor = Math.pow(1 + r, n);
+
+      els.lumpValAmt.textContent = formatINR(amt);
+      els.lumpValRate.textContent = `${state.lumpRate.toFixed(1)}%`;
+      els.lumpValYears.textContent = `${n} yr${n === 1 ? '' : 's'}`;
+      els.lumpFutureYear.textContent = `Future (Year ${n})`;
+
+      let pv, fv;
+      if (state.lumpMode === 'fv') {
+        pv = amt;
+        fv = amt * factor;
+        els.btnLumpFv.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-500 text-white shadow-sm transition-all';
+        els.btnLumpPv.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-sky-50 transition-all';
+        els.lumpAmtLabel.textContent = 'Amount Today (PV)';
+        els.lumpDirectionBadge.textContent = 'Growing into the Future →';
+        els.lumpDirectionBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        els.lumpTodayLabel.textContent = 'PV (You start with)';
+        els.lumpFutureLabel.textContent = 'FV (It grows to)';
+        els.lumpArrowText.textContent = `× (1 + ${r.toFixed(2)})^${n}`;
+        els.lumpArrowIcon.className = 'fa-solid fa-circle-arrow-right text-xl text-emerald-500';
+        els.lumpTakeaway.innerHTML = `Put <strong>${formatINR(pv)}</strong> in a bank at <strong>${state.lumpRate}%</strong> for <strong>${n} yr${n === 1 ? '' : 's'}</strong> and it grows into <strong>${formatINR(fv)}</strong>!`;
+      } else {
+        fv = amt;
+        pv = amt / factor;
+        els.btnLumpPv.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition-all';
+        els.btnLumpFv.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-emerald-50 transition-all';
+        els.lumpAmtLabel.textContent = 'Future Amount (FV)';
+        els.lumpDirectionBadge.textContent = '← Pulling Back to Today';
+        els.lumpDirectionBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800';
+        els.lumpTodayLabel.textContent = 'PV (Worth today)';
+        els.lumpFutureLabel.textContent = 'FV (Promised later)';
+        els.lumpArrowText.textContent = `÷ (1 + ${r.toFixed(2)})^${n}`;
+        els.lumpArrowIcon.className = 'fa-solid fa-circle-arrow-left text-xl text-sky-500';
+        els.lumpTakeaway.innerHTML = `A promise of <strong>${formatINR(fv)}</strong> after <strong>${n} yr${n === 1 ? '' : 's'}</strong> at <strong>${state.lumpRate}%</strong> is worth only <strong>${formatINR(pv)}</strong> in your hand today!`;
+      }
+
+      els.lumpTodayVal.textContent = formatINR(pv);
+      els.lumpFutureVal.textContent = formatINR(fv);
+      // Scale both vertical bars against the 20-year ceiling at the current rate
+      // so both the blue (PV) and green (FV) bars move smoothly and proportionally.
+      const maxScale = Math.max(fv, amt * Math.pow(1 + r, 20), 100000);
+      if (els.lumpBarPv) els.lumpBarPv.style.height = `${Math.max(4, Math.min(100, (pv / maxScale) * 100))}%`;
+      if (els.lumpBarFv) els.lumpBarFv.style.height = `${Math.max(4, Math.min(100, (fv / maxScale) * 100))}%`;
+      renderMoneyPile(els.lumpPilePv, pv, 'pv');
+      renderMoneyPile(els.lumpPileFv, fv, 'fv');
+      els.lumpInterestPill.textContent = `+${formatINR(fv - pv)} interest`;
+    }
+
+    /**
+     * SECTION 2 & 3: Annuity Math Engine
+     */
+    function calculateTVM() {
+      const C = state.cf;
+      const r = state.rate / 100;
+      const n = state.periods;
+      const isDue = state.mode === 'due';
+
+      const pvafOrd = (1 - Math.pow(1 + r, -n)) / r;
+      const fvafOrd = (Math.pow(1 + r, n) - 1) / r;
+      const pvafDue = pvafOrd * (1 + r);
+      const fvafDue = fvafOrd * (1 + r);
+
+      const pvOrd = C * pvafOrd;
+      const fvOrd = C * fvafOrd;
+      const pvDue = C * pvafDue;
+      const fvDue = C * fvafDue;
+
+      const pv = isDue ? pvDue : pvOrd;
+      const fv = isDue ? fvDue : fvOrd;
+      const pvaf = isDue ? pvafDue : pvafOrd;
+      const fvaf = isDue ? fvafDue : fvafOrd;
+      const totalCf = C * n;
+      const interestEarned = fv - totalCf;
+
+      return { C, r, n, isDue, pvafOrd, fvafOrd, pvafDue, fvafDue, pvOrd, fvOrd, pvDue, fvDue, pv, fv, pvaf, fvaf, totalCf, interestEarned };
+    }
+
+    function updateInspector(tvm, t) {
+      els.inspectorMath.classList.remove('hidden');
+      if (state.traceTarget === 'pv') {
+        const discounted = tvm.C / Math.pow(1 + tvm.r, t);
+        els.inspectorPrompt.innerHTML = `Payment at <strong>t = ${t}</strong>:`;
+        els.inspectorMath.textContent = `${formatINR(tvm.C)} ÷ (1+${tvm.r.toFixed(2)})^${t} = ${formatINRDec(discounted)} today`;
+      } else {
+        const yrs = tvm.n - t;
+        const compounded = tvm.C * Math.pow(1 + tvm.r, yrs);
+        els.inspectorPrompt.innerHTML = `Payment at <strong>t = ${t}</strong> (grows ${yrs} yr${yrs === 1 ? '' : 's'}):`;
+        els.inspectorMath.textContent = `${formatINR(tvm.C)} × (1+${tvm.r.toFixed(2)})^${yrs} = ${formatINRDec(compounded)} at end`;
+      }
+    }
+
+    function resetInspector() {
+      els.inspectorMath.classList.add('hidden');
+      els.inspectorPrompt.textContent = 'Hover or click any payment bar above to see how much that single payment is worth.';
+    }
+
+    function renderFormulas(tvm) {
+      const dueMult = tvm.isDue ? ` <span class="text-amber-400 font-bold">× (1+${tvm.r.toFixed(2)})</span>` : '';
+      els.formulaBadge.textContent = tvm.isDue ? 'Annuity Due' : 'Regular';
+      els.formulaPvDisplay.innerHTML = `<span class="text-sky-400 font-bold">PV</span> = ${formatINR(tvm.C)} × [1 − (1+${tvm.r.toFixed(2)})<sup>−${tvm.n}</sup>] / ${tvm.r.toFixed(2)}${dueMult} = <strong class="text-white">${formatINR(tvm.pv)}</strong>`;
+      els.formulaFvDisplay.innerHTML = `<span class="text-emerald-400 font-bold">FV</span> = ${formatINR(tvm.C)} × [(1+${tvm.r.toFixed(2)})<sup>${tvm.n}</sup> − 1] / ${tvm.r.toFixed(2)}${dueMult} = <strong class="text-white">${formatINR(tvm.fv)}</strong>`;
+      els.explainN.textContent = tvm.n;
+      els.compareOrdPv.textContent = formatINR(tvm.pvOrd);
+      els.compareOrdFv.textContent = formatINR(tvm.fvOrd);
+      els.compareDuePv.textContent = formatINR(tvm.pvDue);
+      els.compareDueFv.textContent = formatINR(tvm.fvDue);
+    }
+
+    function buildCalculatorSteps(tvm) {
+      const base = (1 + tvm.r).toFixed(4).replace(/\.?0+$/, '');
+      const isFvTrick = state.traceTarget === 'fv';
+
+      if (!isFvTrick) {
+        const steps = [{ key: `1 ÷ ${base}`, screen: (1 / (1 + tvm.r)).toFixed(6), gt: '0.0000', desc: `Type <strong>1 ÷ ${base}</strong> to get the 1-year discount factor.` }];
+        let runningGt = 0;
+        for (let i = 1; i <= tvm.n; i++) {
+          const term = Math.pow(1 + tvm.r, -i);
+          runningGt += term;
+          steps.push({ key: '=', screen: term.toFixed(6), gt: runningGt.toFixed(4), desc: `Press <strong>=</strong> (#${i} of ${tvm.n}): Year ${i}'s value goes into <strong>GT</strong>!` });
+        }
+        steps.push({ key: 'GT', screen: runningGt.toFixed(4), gt: runningGt.toFixed(4), desc: `Press <strong>GT</strong>: Total factor for ${tvm.n} years = <strong>${runningGt.toFixed(4)}</strong>.` });
+        if (tvm.isDue) {
+          const df = runningGt * (1 + tvm.r);
+          steps.push({ key: `× ${base} =`, screen: df.toFixed(4), gt: runningGt.toFixed(4), desc: `Annuity Due: multiply by <strong>${base}</strong> for 1 extra year = <strong>${df.toFixed(4)}</strong>.` });
+        }
+        steps.push({ key: `× ${tvm.C.toLocaleString('en-IN')} =`, screen: Math.round(tvm.pv).toLocaleString('en-IN'), gt: runningGt.toFixed(4), desc: `Multiply by payment to get <strong>PV = ${formatINR(tvm.pv)}</strong>!` });
+
+        return {
+          steps,
+          eqCount: tvm.n,
+          summary: `1 ÷ ${base} → (= × ${tvm.n}) → GT${tvm.isDue ? ` → × ${base}` : ''} → × C`,
+          logicHtml: tvm.isDue
+            ? `<strong>Why press = ${tvm.n} times &amp; multiply by ${base} (Annuity Due PV)?</strong><br>In Annuity Due, the first payment is made <strong>today (t = 0)</strong> so it stays the same (+1, no discounting). Multiplying the Regular PV by <strong>${base}</strong> shifts every payment 1 year closer to today.`
+            : `<strong>Why press = ${tvm.n} times?</strong><br>Each press divides by ${base} one more time (Year 1 to Year ${tvm.n}). Pressing <strong>GT</strong> adds them all up!`
+        };
+      } else {
+        const eqPresses = tvm.isDue ? tvm.n : (tvm.n - 1);
+        const steps = [{ key: `${base} × 1`, screen: base, gt: '0.0000', desc: `Type <strong>${base} × 1</strong> to lock <strong>${base}</strong> as the multiplier.` }];
+        let runningGt = 0;
+        for (let i = 1; i <= eqPresses; i++) {
+          const term = Math.pow(1 + tvm.r, i);
+          runningGt += term;
+          steps.push({ key: '=', screen: term.toFixed(6), gt: runningGt.toFixed(4), desc: `Press <strong>=</strong> (#${i} of ${eqPresses}): Shows ${base}^${i} and adds to <strong>GT</strong>!` });
+        }
+        steps.push({ key: 'GT', screen: runningGt.toFixed(4), gt: runningGt.toFixed(4), desc: `Press <strong>GT</strong>: Sum of those ${eqPresses} grown payments = <strong>${runningGt.toFixed(4)}</strong>.` });
+        if (!tvm.isDue) {
+          const ordF = runningGt + 1;
+          steps.push({ key: '+ 1 =', screen: ordF.toFixed(4), gt: runningGt.toFixed(4), desc: `Add <strong>+ 1</strong> for the last payment made on the final day (it earns 0 interest) = <strong>${ordF.toFixed(4)}</strong>.` });
+        }
+        steps.push({ key: `× ${tvm.C.toLocaleString('en-IN')} =`, screen: Math.round(tvm.fv).toLocaleString('en-IN'), gt: runningGt.toFixed(4), desc: `Multiply by payment to get <strong>FV = ${formatINR(tvm.fv)}</strong>!` });
+
+        return {
+          steps,
+          eqCount: eqPresses,
+          summary: `${base} × 1 → (= × ${eqPresses}) → GT${!tvm.isDue ? ' → + 1' : ''} → × C`,
+          logicHtml: tvm.isDue
+            ? `<strong>Why press = ${eqPresses} times (Annuity Due FV)?</strong><br>Since every payment is made at the <em>start</em> of each year, all ${tvm.n} payments grow with interest for 1, 2, ... up to ${tvm.n} years. GT sums them all!`
+            : `<strong>Why press = ${eqPresses} times &amp; + 1 (Regular Annuity FV)?</strong><br>We add <strong>+ 1</strong> for the <em>last year's payment</em> because it earns 0 interest. Earlier payments earn 1, 2, ... years of interest!`
+        };
+      }
+    }
+
+    function renderCalculatorDojo(tvm) {
+      const data = buildCalculatorSteps(tvm);
+      const steps = data.steps;
+      if (state.calcStep > steps.length) state.calcStep = steps.length;
+
+      els.btnCalcModeOrdinary.className = !tvm.isDue ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition-all' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+      els.btnCalcModeDue.className = tvm.isDue ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-sm transition-all' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+      els.btnCalcModePv.className = state.traceTarget === 'pv' ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition-all' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+      els.btnCalcModeFv.className = state.traceTarget === 'fv' ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+
+      els.calcEqCountBadge.textContent = `${data.eqCount} time${data.eqCount === 1 ? '' : 's'}`;
+      els.calcShortcutSummary.textContent = data.summary;
+      els.calcLogicInline.innerHTML = data.logicHtml;
+      els.calcStepTotal.textContent = steps.length;
+      els.calcStepNum.textContent = state.calcStep;
+
+      if (state.calcStep === 0) {
+        els.calcScreenVal.textContent = '0';
+        els.calcGtVal.textContent = '0.0000';
+        els.calcStepDesc.innerHTML = `Press <strong>Next Key →</strong> to find <strong>${state.traceTarget.toUpperCase()}</strong> of a <strong>${tvm.isDue ? 'Annuity Due' : 'Regular Annuity'}</strong>.`;
+      } else {
+        const cur = steps[state.calcStep - 1];
+        els.calcScreenVal.textContent = cur.screen;
+        els.calcGtVal.textContent = cur.gt;
+        els.calcStepDesc.innerHTML = cur.desc;
+      }
+
+      els.calcKeysStrip.innerHTML = steps.map((s, idx) => {
+        const active = idx === state.calcStep - 1;
+        const done = idx < state.calcStep;
+        return `<span class="px-2.5 py-1 rounded-lg text-xs font-mono-num font-bold border ${active ? 'bg-emerald-600 text-white border-emerald-700 scale-105' : done ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">${s.key}</span>`;
+      }).join('');
+
+      els.btnCalcNext.disabled = state.calcStep >= steps.length;
+      els.btnCalcNext.classList.toggle('opacity-50', state.calcStep >= steps.length);
+    }
+
+    function updateAll() {
+      const tvm = calculateTVM();
+      els.annuityZone.classList.toggle('mode-due-zone', tvm.isDue);
+      els.valCf.textContent = formatINR(tvm.C);
+      els.valRate.textContent = `${state.rate.toFixed(1)}%`;
+      els.valPeriods.textContent = `${tvm.n} yrs`;
+
+      if (tvm.isDue) {
+        els.btnDue.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-sm transition-all';
+        els.btnOrdinary.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-sky-50 transition-all';
+        els.intuitionBox.className = 'rounded-xl p-3 bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed';
+        els.intuitionText.innerHTML = `<strong>Annuity Due:</strong> First payment is <strong>today</strong> (start of Year 1), giving every payment 1 extra year to grow!`;
+      } else {
+        els.btnOrdinary.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition-all';
+        els.btnDue.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-amber-50 transition-all';
+        els.intuitionBox.className = 'rounded-xl p-3 bg-white border border-sky-200 text-xs text-slate-700 leading-relaxed';
+        els.intuitionText.innerHTML = `<strong>Regular / Ordinary:</strong> First payment is at the <strong>end of Year 1</strong>.`;
+      }
+
+      if (state.traceTarget === 'pv') {
+        els.btnTracePv.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition-all';
+        els.btnTraceFv.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-emerald-50 transition-all';
+        els.btnTilePv.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-sm transition-all';
+        els.btnTileFv.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-emerald-900 transition-all';
+        document.querySelectorAll('.tile-pv-arrows').forEach(el => el.classList.remove('hidden'));
+        document.querySelectorAll('.tile-fv-arrows').forEach(el => el.classList.add('hidden'));
+        els.cardKpiPv.className = 'bg-white rounded-2xl border-2 border-sky-400 p-3 sm:p-4 shadow-sm transition-all';
+        els.cardKpiFv.className = 'bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm transition-all opacity-80';
+      } else {
+        els.btnTraceFv.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all';
+        els.btnTracePv.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-sky-50 transition-all';
+        els.btnTileFv.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all';
+        els.btnTilePv.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+        document.querySelectorAll('.tile-pv-arrows').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.tile-fv-arrows').forEach(el => el.classList.remove('hidden'));
+        els.cardKpiFv.className = 'bg-white rounded-2xl border-2 border-emerald-400 p-3 sm:p-4 shadow-sm transition-all';
+        els.cardKpiPv.className = 'bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm transition-all opacity-80';
+      }
+
+      els.kpiPv.textContent = formatINR(tvm.pv);
+      els.kpiPvDiff.textContent = 'Worth today';
+      els.kpiFv.textContent = formatINR(tvm.fv);
+      els.kpiFvDiff.textContent = 'Worth at end';
+      els.kpiTotalCf.textContent = formatINR(tvm.totalCf);
+      els.kpiInterestNote.textContent = `+${formatINR(tvm.interestEarned)} interest`;
+
+      renderTimeline(tvm);
+      renderFormulas(tvm);
+      renderCalculatorDojo(tvm);
+      if (els.timelineModal && !els.timelineModal.classList.contains('hidden')) {
+        renderModalDetails(tvm);
+      }
+    }
+
+    // Section 1 Listeners
+    els.btnLumpFv.addEventListener('click', () => { state.lumpMode = 'fv'; updateLumpSum(); });
+    els.btnLumpPv.addEventListener('click', () => { state.lumpMode = 'pv'; updateLumpSum(); });
+    els.lumpSliderAmt.addEventListener('input', (e) => { state.lumpAmt = parseInt(e.target.value, 10); updateLumpSum(); });
+    els.lumpSliderRate.addEventListener('input', (e) => { state.lumpRate = parseFloat(e.target.value); updateLumpSum(); });
+    els.lumpSliderYears.addEventListener('input', (e) => { state.lumpYears = parseInt(e.target.value, 10); updateLumpSum(); });
+
+    // Section 2 & 3 Synchronized Listeners
+    const setMode = (m) => { state.mode = m; state.calcStep = 0; updateAll(); };
+    const setTarget = (t) => { state.traceTarget = t; state.calcStep = 0; updateAll(); };
+
+    els.btnOrdinary.addEventListener('click', () => setMode('ordinary'));
+    els.btnDue.addEventListener('click', () => setMode('due'));
+    els.btnTilePv.addEventListener('click', () => setTarget('pv'));
+    els.btnTileFv.addEventListener('click', () => setTarget('fv'));
+    els.btnTracePv.addEventListener('click', () => setTarget('pv'));
+    els.btnTraceFv.addEventListener('click', () => setTarget('fv'));
+    els.btnCalcModeOrdinary.addEventListener('click', () => setMode('ordinary'));
+    els.btnCalcModeDue.addEventListener('click', () => setMode('due'));
+    els.btnCalcModePv.addEventListener('click', () => setTarget('pv'));
+    els.btnCalcModeFv.addEventListener('click', () => setTarget('fv'));
+    els.btnModalOrdinary.addEventListener('click', () => setMode('ordinary'));
+    els.btnModalDue.addEventListener('click', () => setMode('due'));
+    els.btnModalPv.addEventListener('click', () => setTarget('pv'));
+    els.btnModalFv.addEventListener('click', () => setTarget('fv'));
+
+    els.sliderCf.addEventListener('input', (e) => { state.cf = parseInt(e.target.value, 10); state.calcStep = 0; updateAll(); });
+    els.sliderRate.addEventListener('input', (e) => { state.rate = parseFloat(e.target.value); state.calcStep = 0; updateAll(); });
+    els.sliderPeriods.addEventListener('input', (e) => { state.periods = parseInt(e.target.value, 10); state.hoveredIndex = null; state.calcStep = 0; updateAll(); });
+    els.btnReset.addEventListener('click', () => {
+      state.mode = 'ordinary';
+      state.traceTarget = 'fv';
+      state.cf = 1000;
+      state.rate = 10;
+      state.periods = 3;
+      state.hoveredIndex = null;
+      state.calcStep = 0;
+      els.sliderCf.value = 1000;
+      els.sliderRate.value = 10;
+      els.sliderPeriods.value = 3;
+      resetInspector();
+      updateAll();
+    });
+
+    // Full Screen Timeline Modal Listeners
+    const openTimelineModal = () => {
+      els.timelineModal.classList.remove('hidden');
+      els.timelineModal.classList.add('flex');
+      renderModalDetails(calculateTVM());
+    };
+    const closeTimelineModal = () => {
+      els.timelineModal.classList.add('hidden');
+      els.timelineModal.classList.remove('flex');
+    };
+    els.btnTimelineFullscreen.addEventListener('click', openTimelineModal);
+    els.btnTimelineModalClose.addEventListener('click', closeTimelineModal);
+    els.timelineModal.addEventListener('click', (e) => {
+      if (e.target === els.timelineModal) closeTimelineModal();
+    });
+
+    els.btnCalcNext.addEventListener('click', () => {
+      const tvm = calculateTVM();
+      const total = buildCalculatorSteps(tvm).steps.length;
+      if (state.calcStep < total) { state.calcStep++; renderCalculatorDojo(tvm); }
+    });
+    els.btnCalcAll.addEventListener('click', () => {
+      const tvm = calculateTVM();
+      state.calcStep = buildCalculatorSteps(tvm).steps.length;
+      renderCalculatorDojo(tvm);
+    });
+    els.btnCalcReset.addEventListener('click', () => {
+      state.calcStep = 0;
+      renderCalculatorDojo(calculateTVM());
+    });
+
+    // Help Modal Listeners
+    const openHelp = () => {
+      els.helpModal.classList.remove('hidden');
+      els.helpModal.classList.add('flex');
+    };
+    const closeHelp = () => {
+      els.helpModal.classList.add('hidden');
+      els.helpModal.classList.remove('flex');
+    };
+    els.btnHelpOpen.addEventListener('click', openHelp);
+    els.btnHelpClose.addEventListener('click', closeHelp);
+    els.helpModal.addEventListener('click', (e) => {
+      if (e.target === els.helpModal) closeHelp();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        updateLumpSum();
+        updateAll();
+      } catch (err) {
+        console.error('TVM Lab initialization error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
