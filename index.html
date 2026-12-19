@@ -1,51 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Rigved Kasab's personal portfolio, interests and projects." />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rigved Kasab | Portfolio</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <meta name="description" content="Rigved Kasab is a B.Com (Hons.) student at SRCC who builds interactive tools that make finance and economics ideas easier to see.">
+  <link rel="canonical" href="https://rigvedkasab.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rigved Kasab">
+  <meta property="og:description" content="Interactive tools that make finance and economics ideas easier to see.">
+  <meta property="og:url" content="https://rigvedkasab.github.io/">
+  <meta name="theme-color" content="#16203a">
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-    html { scroll-behavior: smooth; }
-    body { background: #f9f9f9; color: #333; line-height: 1.6; }
-   header {
-  background: #d6d6d6;
-  color: #222;
-  padding: 1.1rem 2rem 1.35rem;
-  text-align: center;
-}
-    .site-logo { display: block; width: min(310px, 75vw); max-height: 112px; object-fit: contain; margin: 0 auto 0.35rem; }
-    header p {
-  font-size: 1rem;
-  color: #333333;
-  font-weight: 500;
-  letter-spacing: 0.3px;
-}
-    nav { position: sticky; top: 0; z-index: 10; background: #222; display: flex; justify-content: center; gap: 2rem; padding: 0.8rem; flex-wrap: wrap; }
-    nav a { color: #eee; text-decoration: none; transition: 0.3s; }
-    nav a:hover { color: #00bcd4; }
-    section { padding: 4rem 2rem; max-width: 900px; margin: auto; scroll-margin-top: 55px; }
-    h2 { margin-bottom: 1rem; color: #222; border-bottom: 2px solid #00bcd4; display: inline-block; padding-bottom: 0.3rem; }
-    .about p, .contact p { margin-bottom: 1rem; }
-    .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
-    .card { background: #fff; border-radius: 8px; padding: 1.35rem; box-shadow: 0 4px 8px rgba(0,0,0,0.08); transition: transform 0.3s; display: flex; flex-direction: column; align-items: flex-start; }
-    .card:hover { transform: translateY(-5px); }
-    .card h3 { color: #222; margin-bottom: 0.55rem; }
-    .card p { color: #555; }
-    footer { background: #111; color: #aaa; text-align: center; padding: 1.5rem; margin-top: 2rem; font-size: 0.9rem; }
-    .btn { display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; background: #00bcd4; color: #fff; border-radius: 5px; text-decoration: none; transition: 0.3s; }
-    .btn:hover { background: #0097a7; }
-    .btn.linkedin { background: #0A66C2; }
-    .btn.linkedin:hover { background: #004182; }
-    @media (max-width: 520px) { header { padding: 1rem 1rem 1.2rem; } .site-logo { max-height: 90px; } nav { gap: 1.25rem; } section { padding: 3rem 1.25rem; } }
+    /* One fixed light palette: the page looks the same in every browser or system theme. */
+    :root {
+      --desk: #d9e1cc;
+      --paper: #eef2e6;
+      --rule: #c3cfb8;
+      --ink: #16203a;
+      --muted: #4d5b50;
+      --margin: #b3362d;
+      --link: #1c3d8f;
+      --navy: #16203a;
+      --navy-deep: #0e1730;
+      --on-navy: #eef2e6;
+      --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      --text: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --row: 2rem; /* one ruled line = one row of text */
+      color-scheme: only light;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 4rem; }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    body {
+      margin: 0;
+      background: var(--desk);
+      color: var(--ink);
+      font-family: var(--text);
+      font-size: 1.125rem;
+      line-height: var(--row);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    a { color: var(--link); text-underline-offset: 0.2em; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+    .skip { position: absolute; left: -999px; top: 0; background: var(--navy); color: var(--on-navy); padding: 0.6rem 1rem; z-index: 20; }
+    .skip:focus { left: 0; }
+
+    /* Header: logo and motto, centred (same placement as before) */
+    header { background: var(--navy); color: var(--on-navy); padding: 1.1rem 2rem 1.35rem; text-align: center; }
+    .site-logo { margin: 0 auto 0.35rem; width: min(310px, 75vw); line-height: 0; }
+    .site-logo img { display: block; width: 100%; height: auto; max-height: 112px; object-fit: contain; }
+    header p { margin: 0; max-width: none; font-family: var(--display); font-size: 1rem; line-height: 1.6; font-weight: 500; letter-spacing: 0.3px; }
+
+    nav { position: sticky; top: 0; z-index: 10; background: var(--navy-deep); border-bottom: 3px solid var(--margin); display: flex; justify-content: center; gap: 2rem; padding: 0.8rem; flex-wrap: wrap; font-family: var(--display); font-weight: 500; line-height: 1.6; }
+    nav a { color: var(--on-navy); text-decoration: none; transition: color 0.3s; }
+    nav a:hover { color: #f2a59d; }
+    nav :focus-visible, footer :focus-visible { outline-color: var(--on-navy); }
+
+    /* The sheet: a notebook page with a double red margin rule and ruled lines */
+    main { position: relative; max-width: 900px; margin: 0 auto; background: var(--paper); border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); }
+    main::before { content: ""; position: absolute; top: 0; bottom: 0; left: 1.1rem; width: 0; border-left: 4px double var(--margin); }
+    section {
+      padding: 2rem 1.25rem 0 2.25rem;
+      scroll-margin-top: 55px;
+      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--row) - 1px), var(--rule) calc(var(--row) - 1px), var(--rule) var(--row));
+    }
+    @media (min-width: 700px) {
+      main::before { left: 2.25rem; }
+      section { padding: 2rem 2rem 0 4rem; }
+    }
+    h2 { font-family: var(--display); font-weight: 700; font-size: 1.75rem; line-height: var(--row); letter-spacing: -0.01em; margin: 0 0 var(--row); }
+    p { margin: 0 0 var(--row); max-width: 38rem; }
+
+    .about-grid { display: grid; gap: 0; }
+    @media (min-width: 760px) { .about-grid { grid-template-columns: 1fr 1.15fr; gap: 0 3rem; align-items: start; } }
+    .lede { font-size: 1.35rem; }
+    .facts { margin: 0 0 var(--row); }
+    .facts div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0 1rem; }
+    .facts dt { font-family: var(--display); font-weight: 600; font-size: 0.95rem; color: var(--muted); }
+    .facts dd { margin: 0; }
+    @media (max-width: 460px) { .facts div { grid-template-columns: 1fr; } .facts dd { margin-bottom: 0; } }
+
+    /* Buttons: 2.5rem tall plus 1.5rem of space = 4 ruled lines, so text stays on the lines */
+    .btn { display: inline-flex; align-items: center; min-height: 2.5rem; margin: 0 0 1.5rem; padding: 0 1.15rem; background: var(--navy); color: var(--on-navy); font-family: var(--display); font-weight: 600; font-size: 1rem; line-height: 1.2; border-radius: 2px; text-decoration: none; }
+    .btn:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+    .btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+
+    /* Projects */
+    .entries { list-style: none; margin: 0; padding: 0; }
+    .entry { display: grid; margin: 0 0 var(--row); }
+    @media (min-width: 760px) { .entry { grid-template-columns: 9rem 1fr auto; gap: 0 2rem; align-items: start; } }
+    .kind { margin: 0; font-family: var(--display); font-weight: 600; font-size: 0.95rem; color: var(--muted); }
+    .entry h3 { font-family: var(--display); font-weight: 700; font-size: 1.45rem; line-height: var(--row); letter-spacing: -0.01em; margin: 0; }
+    .entry p { margin: 0; }
+    .entry .note { font-size: 0.95rem; color: var(--muted); }
+    .entry .btn { margin-top: 0; }
+    .new { display: inline-block; vertical-align: 0.1em; margin-left: 0.6rem; font-family: var(--display); font-size: 0.8rem; font-weight: 600; color: var(--margin); border: 1.5px solid var(--margin); border-radius: 2px; padding: 0 0.4rem; line-height: 1.4; }
+
+    .contact-actions { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+
+    /* Footer: dark band, centred (same placement as before) */
+    footer { background: var(--navy-deep); color: #c9d3c0; text-align: center; padding: 1.5rem; margin-top: 2rem; font-size: 0.9rem; line-height: 1.6; }
+    footer p { margin: 0 auto; max-width: none; }
+    footer a { color: #c9d3c0; }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+
   <header>
-    <img class="site-logo" src="assets/logo.png" alt="Rigved logo">
+    <h1 class="site-logo"><img src="assets/logo.png" alt="Rigved Kasab" width="640" height="228"></h1>
     <p>Curiosity.  Courage.  Compassion.</p>
   </header>
 
@@ -55,41 +125,60 @@
     <a href="#contact">Contact</a>
   </nav>
 
-  <section id="about" class="about">
-    <h2>About Me</h2>
-    <!-- img src="assets/Profile picture.png" alt="myprofilepic" height="200" style="border-radius:50%;float:right;margin-left: 40px;" -->
-    <p>Hello , I’m Rigved.
+  <main id="main">
+    <section id="about">
+      <h2>About</h2>
+      <div class="about-grid">
+        <div>
+          <p class="lede">I build small interactive tools that make finance and economics ideas easier to see.</p>
+          <a class="btn" href="#projects">See my projects</a>
+        </div>
+        <dl class="facts">
+          <div><dt>Studying</dt><dd>B.Com (Hons.), Shri Ram College of Commerce (SRCC)</dd></div>
+          <div><dt>Cleared</dt><dd>CA Foundation, with distinction, May 2026</dd></div>
+          <div><dt>Cleared</dt><dd>CUET</dd></div>
+          <div><dt>Interested in</dt><dd>Finance, taxation, law and mathematics</dd></div>
+        </dl>
+      </div>
+      <p>Commerce is full of ideas that look simple on paper and only make sense once you play with them. I like turning those ideas into something you can move: a slider for the budget, a graph that redraws itself, an example built on the apps people actually use.</p>
+      <p>I'm early in college and still finding which part of finance, tax or law I want to go deep into. Along the way I'm building my communication, leadership and practical skills, and I want what I make to be useful to the people who use it.</p>
+    </section>
 
-I’m currently pursuing B.Com (Hons.) at Shri Ram College of Commerce (SRCC). I have a strong interest in finance, taxation, mathematics, business and indeed continuous learning.
-I’ve cleared the CA Foundation examination with distinction along with cuet in May 2026, and I’m currently exploring finance, business, technology, and the practical application of ideas to real-world problems.</p>
+    <section id="projects">
+      <h2>Projects</h2>
+      <ul class="entries">
+        <li class="entry">
+          <p class="kind">Finance</p>
+          <div>
+            <h3>TVM &amp; Annuity Visual Lab <span class="new">New</span></h3>
+            <p>Present value, future value and annuities, explained visually for someone meeting the idea for the first time.</p>
+          </div>
+          <a class="btn" href="projects/tvm/">Open the lab</a>
+        </li>
+        <li class="entry">
+          <p class="kind">Microeconomics</p>
+          <div>
+            <h3>Consumer Choice Simulator ft. Quick Commerce</h3>
+            <p>Change your budget, cart value and delivery charges, then see on a budget line and indifference curves when topping up your cart beats paying the fee.</p>
+            <p class="note">Built with my group for a Principles of Microeconomics presentation.</p>
+          </div>
+          <a class="btn" href="projects/pme/">Open the simulator</a>
+        </li>
+      </ul>
+    </section>
 
-    <p>
-Beyond academics, I’m focused on building practical skills, communication, leadership, and a broader understanding of the world around me. I enjoy taking on new challenges, learning from different experiences, and figuring out how I can turn what I learn into something meaningful and where I could do my best to contribute to the society.
-I’m still exploring where my interests will take me ; but that’s the exciting part. I’m here to learn, experiment, build, and discover what I can do best ... and how I can create value along the way.</p>
-
-    <p>Right now, I’m exploring different fields,building essential real life skills and figuring out what I can do best, and how I can uniquely add value to society.</p>
-  </section>
-
-  <section id="projects">
-    <h2>Projects</h2>
-    <div class="projects">
-      <article class="card">
-        <h3>Consumer Choice Simulator: Quick Commerce</h3>
-        <p>An interactive exploration of consumer choice, cart value, delivery charges and platform fees through sliders, graphs and indifference curves.</p>
-        <a class="btn" href="projects/pme/">Explore project <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-      </article>
-    </div>
-  </section>
-
-  <section id="contact" class="contact">
-    <h2>Contact</h2>
-    <p>Feel free to reach out for collaborations, projects, or just to say hi!.</p>
-    <a class="btn" href="https://mail.google.com/mail/?view=cm&fs=1&to=rigvedkasab26@gmail.com&su=Hello%20Rigved&body=I%20would%20like%20to%20connect%20with%20you!" target="_blank" rel="noopener noreferrer">📧 Email</a>
-    <a class="btn linkedin" href="https://www.linkedin.com/in/rigvedkasab/" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin"></i> LinkedIn</a>
-  </section>
+    <section id="contact">
+      <h2>Contact</h2>
+      <p>I'm happy to hear about collaborations and projects, or just to say hi.</p>
+      <div class="contact-actions">
+        <a class="btn" href="mailto:rigvedkasab26@gmail.com?subject=Hello%20Rigved">Email rigvedkasab26@gmail.com</a>
+        <a class="btn quiet" href="https://www.linkedin.com/in/rigvedkasab/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <p>© 2026 Rigved Kasab | Made with ❤️ and <a href="https://drive.google.com/drive/u/1/folders/18Ao8UVOMfkZawCLf6WDjROsFkEvpBD61" style="font-size: 1rem; color:#aaa; text-decoration:none;"> curiosity </a></p>
+    <p>© 2026 Rigved Kasab | Made with ❤️ and <a href="https://drive.google.com/drive/u/1/folders/18Ao8UVOMfkZawCLf6WDjROsFkEvpBD61" style="font-size: 1rem; color:#aaa; text-decoration:none;">curiosity</a></p>
   </footer>
 </body>
 </html>
